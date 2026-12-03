@@ -23,3 +23,13 @@
 .tile.black {
   background-color: #6a994e;
 }
+
+.piece {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.piece img {
+  width: 80 px;
+}
