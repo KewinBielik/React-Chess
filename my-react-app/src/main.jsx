@@ -1,7 +1,6 @@
 import { StrictMode, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
-import pieceImg from './assets/Chess_plt60.png'
 import Board from './App.jsx'
 
 

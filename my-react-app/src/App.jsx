@@ -1,79 +1,109 @@
 import { useEffect, useState } from 'react'
-import pieceImg from './assets/Chess_plt60.png'
+// import whitePawnImg from './assets/Chess_plt60.png'
+// import whiteRookImg from './assets/Chess_WR.png'
+// import whiteKnightImg from './assets/Chess_WN.png'
+// import whiteBishopImg from './assets/Chess_WB.png'
+// import whiteKingImg from './assets/Chess_WK.png'
+// import whiteQueenImg from './assets/Chess_WQ.png'
 
+// import BlackPawnImg from './assets/Chess_BP.png'
+// import BlackRookImg from './assets/Chess_BR.png'
+// import BlackKnightImg from './assets/Chess_BN.png'
+// import BlackBishopImg from './assets/Chess_BB.png'
+// import BlackKingImg from './assets/Chess_BK.png'
+// import BlackQueenImg from './assets/Chess_BQ.png'
+
+
+const initialBoard = [
+  ["BR", "BN", "BB", "BQ", "BK", "BB", "BN", "BR"],
+  ["BP", "BP", "BP", "BP", "BP", "BP", "BP", "BP"],
+  ["E", "E", "E", "E", "E", "E", "E", "E",],
+  ["E", "E", "E", "E", "E", "E", "E", "E",],
+  ["E", "E", "E", "E", "E", "E", "E", "E",],
+  ["E", "E", "E", "E", "E", "E", "E", "E",],
+  ["WP", "WP", "WP", "WP", "WP", "WP", "WP", "WP",],
+  ["WR", "WN", "WB", "WQ", "WK", "WB", "WN", "WR"]
+]
 
 
 
 function Board(){
   
+    const [chessBoard, setChessBoard] = useState(initialBoard);
 
-    const rows = 8, cols = 8;
-    const matrix = Array.from({ length: rows }, () => Array(cols).fill(0));   
+    function Tile({ rowIndex, columnIndex, piece}){
+        
+    
 
-    const initialBoard = [
-      ["BR", "BN", "BB", "BQ", "BK", "BB", "BN", "BR"],
-      ["BP", "BP", "BP", "BP", "BP", "BP", "BP", "BP"],
-      ["E", "E", "E", "E", "E", "E", "E", "E",],
-      ["E", "E", "E", "E", "E", "E", "E", "E",],
-      ["E", "E", "E", "E", "E", "E", "E", "E",],
-      ["E", "E", "E", "E", "E", "E", "E", "E",],
-      ["WP", "WP", "WP", "WP", "WP", "WP", "WP", "WP",],
-      ["WR", "WN", "WB", "WQ", "WK", "WB", "WN", "WR"]
-    ]
-
-
-    const board = initialBoard.map((row, rowIndex) =>
-      <div className='row'>
-        {row.map((tile, tileIndex) => 
-        <div className={`tile ${(rowIndex + tileIndex)%2 ===0 ? "black" : ""}`} onClick={tileClick}>
-            <div className='piece'>
-              {initialBoard[rowIndex][tileIndex] === "WP" && <img src={pieceImg}></img> }
-            </div>
+    function tileDrop(event) {
+      const data = event.dataTransfer.getData("tile");
+      const fromRow = data[0];
+      const fromColumn = data[2];
+      const draggedPiece = chessBoard[fromRow][fromColumn]; 
+      let newBoard = chessBoard;
+      newBoard[rowIndex][columnIndex] = draggedPiece;
+      newBoard[fromRow][fromColumn] = "E";
+      setChessBoard([...newBoard]);
+      console.log(data);
+      console.log(rowIndex, columnIndex); 
+    }
+      
+      return (
+        <div 
+        className={`tile ${(rowIndex + columnIndex)%2 ===0 ? "" : "black"}`}
+        onDrop={tileDrop}
+        onDragOver={(event)=>{event.preventDefault()}}>
+          {piece}
         </div>
-        )}
-      </div>
-    )
+      )
+    }
 
-    const [currentBoard, setCurrentBoard] = useState(board);
+    function Piece({rowIndex, columnIndex, piece}){
+
+      let imageSrc = '/src/assets/Chess_' + piece + ".png";
 
 
+      function pieceDragStart(piece){
+        piece.dataTransfer.setData("tile", [rowIndex, columnIndex]);
+      }
 
-  function tileClick() {
-    let row = currentBoard[0];
-    console.log(row.props);
-  }
+      return (
+        
+          <img 
+          src={imageSrc}
+          onDragStart={pieceDragStart}
+          ></img>
+        
+      )
+    }
+  
   
   return (
     <div className='board'>
-      {currentBoard}
-    </div>
-  )
-}
+      {chessBoard.map((row, rowIndex) => 
+      <div 
+      key={rowIndex}
+      className='row'>
+        {row.map((tile, columnIndex) => 
+        <Tile key={columnIndex}
+        rowIndex={rowIndex}
+        columnIndex={columnIndex}
+        piece={tile !== "E" && 
+          <Piece 
+          rowIndex={rowIndex}
+          columnIndex={columnIndex}
+          piece={tile}>
+          </Piece>}
+          >
 
-function Row(props){
-  return(
-    <div className={'row'}>
-      {props.tiles.map((tile, index) => 
-        <Tile 
-        black={!((props.index + index)%2 === 0)}
-        />
+        </Tile>
+        )}
+      </div>
       )}
     </div>
   )
 }
 
-function Tile(props){
-  return( 
-  <div className={`tile ${props.black ? "black" : ""}`} onClick={()=>{console.log("yoo")}}  >
-  </div>
-)}
 
-function Piece(props){
-  return (
-    <div className='piece'>
-      <img src={pieceImg}></img>
-    </div>
-  )
-}
 
 export default Board
