@@ -1,6 +1,13 @@
+h1 {
+  text-align: center;
+  background-color: grey;
+  margin: auto;
+  max-width: 800px;
+}
+
 .board {
   border: 4px solid black;
-  margin: 5rem auto;
+  margin: 2rem auto;
   max-width: fit-content;
 }
 
