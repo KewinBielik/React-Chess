@@ -26,82 +26,77 @@ const initialBoard = [
 ]
 
 
+function Tile({ tileDrop, isBlack, piece}){
+            
+  return (
+    <div 
+    className={`tile ${isBlack ? "black" : ""}`}
+    onDrop={tileDrop}
+    onDragOver={(event)=>{event.preventDefault()}}>
+      {piece}
+    </div>
+  )
+}
+
+function Piece({imageSrc, onDragStart}){
+
+  return (
+    
+      <img 
+      src={imageSrc}
+      onDragStart={onDragStart}
+      ></img>
+    
+  )
+}
+
 
 function Board(){
   
-    const [chessBoard, setChessBoard] = useState(initialBoard);
+  const [chessBoard, setChessBoard] = useState(initialBoard);
 
-    function Tile({ rowIndex, columnIndex, piece}){
-        
-    
+  function tileDrop(event, rowIndex, columnIndex) {
+    const data = event.dataTransfer.getData("tile");
+    const fromTile = JSON.parse(data);
+    const draggedPiece = chessBoard[fromTile[0]][fromTile[1]]; 
+    let newBoard = chessBoard.map(row => [...row]); 
+    newBoard[rowIndex][columnIndex] = draggedPiece;
+    newBoard[fromTile[0]][fromTile[1]] = "E";
+    setChessBoard(newBoard);
+    // console.log(fromTile);
+    // console.log(rowIndex, columnIndex); 
+  }
 
-    function tileDrop(event) {
-      const data = event.dataTransfer.getData("tile");
-      const fromRow = data[0];
-      const fromColumn = data[2];
-      const draggedPiece = chessBoard[fromRow][fromColumn]; 
-      let newBoard = chessBoard;
-      newBoard[rowIndex][columnIndex] = draggedPiece;
-      newBoard[fromRow][fromColumn] = "E";
-      setChessBoard([...newBoard]);
-      console.log(data);
-      console.log(rowIndex, columnIndex); 
-    }
-      
-      return (
-        <div 
-        className={`tile ${(rowIndex + columnIndex)%2 ===0 ? "" : "black"}`}
-        onDrop={tileDrop}
-        onDragOver={(event)=>{event.preventDefault()}}>
-          {piece}
-        </div>
-      )
-    }
-
-    function Piece({rowIndex, columnIndex, piece}){
-
-      let imageSrc = '/src/assets/Chess_' + piece + ".png";
+  function pieceDragStart(event, rowIndex, columnIndex){
+    const data = JSON.stringify([rowIndex, columnIndex]);
+    event.dataTransfer.setData("tile", data);
+  }
 
 
-      function pieceDragStart(piece){
-        piece.dataTransfer.setData("tile", [rowIndex, columnIndex]);
-      }
-
-      return (
-        
-          <img 
-          src={imageSrc}
-          onDragStart={pieceDragStart}
-          ></img>
-        
-      )
-    }
-  
-  
-  return (
-    <div className='board'>
-      {chessBoard.map((row, rowIndex) => 
-      <div 
-      key={rowIndex}
-      className='row'>
-        {row.map((tile, columnIndex) => 
-        <Tile key={columnIndex}
-        rowIndex={rowIndex}
-        columnIndex={columnIndex}
-        piece={tile !== "E" && 
-          <Piece 
-          rowIndex={rowIndex}
-          columnIndex={columnIndex}
-          piece={tile}>
-          </Piece>}
-          >
-
-        </Tile>
-        )}
-      </div>
+  const domBoard = 
+  (<div className='board'>
+    {chessBoard.map((row, rowIndex) => 
+    <div 
+    key={rowIndex}
+    className='row'>
+      {row.map((tile, columnIndex) => 
+      <Tile 
+      key={columnIndex}
+      tileDrop={(e)=>{tileDrop(e, rowIndex, columnIndex)}}
+      isBlack={!((rowIndex + columnIndex)%2===0)}
+      piece={tile !== "E" && 
+        <Piece 
+        onDragStart={(e)=>{pieceDragStart(e, rowIndex, columnIndex)}}
+        imageSrc={'/src/assets/Chess_' + tile + ".png"}>
+        </Piece>}
+        >
+      </Tile>
       )}
     </div>
-  )
+    )}
+  </div>)
+  
+  return domBoard
 }
 
 
