@@ -25,7 +25,6 @@ const initialBoard = [
   ["BR", "BN", "BB", "BQ", "BK", "BB", "BN", "BR"]
 ]
 
-
 function Tile({ tileDrop, isBlack, piece}){
             
   return (
@@ -56,27 +55,27 @@ function Board(){
   const [chessBoard, setChessBoard] = useState(initialBoard);
   const [onMove, setOnMove] = useState("W");
 
-  function tryMove(origin, direction){
-    const movePossible = checkMove(origin, direction);
+  function tryMove(origin, destination){
+    const movePossible = checkMove(origin, destination);
     if (movePossible) {
-      movePiece(origin, direction);
+      movePiece(origin, destination);
     }
   }
 
-  function checkMove(origin, direction){
+  function checkMove(origin, destination){
     
-    if (origin[0] === direction[0] && origin[1] === direction[1]){
+    if (origin.row === destination.row && origin.column === destination.column){
       console.log("moving in place, not legal");
       return false;
-    } else if (onMove === chessBoard[direction[0]][direction[1]][0]) {
+    } else if (onMove === chessBoard[destination.row][destination.column][0]) {
       console.log("cant capture own pieces");
       return false;
     } 
     
     
-    const piece = chessBoard[origin[0]][origin[1]];
+    const piece = chessBoard[origin.row][origin.column];
     if (piece[1]==="P"){
-      return canPawnMove(origin, direction);
+      return canPawnMove(origin, destination);
     } else if (piece[1]==="R") {
       console.log("A rook move");
     } else if (piece[1]==="N") {
@@ -91,30 +90,26 @@ function Board(){
     return true;
   }
 
-  function canPawnMove(origin, direction){
+  function canPawnMove(origin, destination){
     
-    const up = 1;
-    const startingRow = 1;
-    if (onMove === "B") {
-      up = -1;
-      startingRow = 6;
-    }
+    const up = onMove === "W" ? 1 : -1;
+    let startingRow = onMove === "W" ? 1 : 6;
 
-    // if (origin[1] === direction[1]) { // same collumn 
-    //   if (chessBoard[direction[0]][direction[1]] !== "E") { // if square not empty
+    // if (origin[1] === destination[1]) { // same collumn 
+    //   if (chessBoard[destination[0]][destination[1]] !== "E") { // if square not empty
     //     console.log("Pawn cant capture forward");
     //     return false
     //   }
-    //   if (direction[0] - origin[0] == 1 * up)
+    //   if (destination[0] - origin[0] == 1 * up)
     // }
 
     return true;
   }
 
-  function movePiece(origin, direction){
+  function movePiece(origin, destination){
     let newBoard = chessBoard.map(row => [...row]); 
-    newBoard[direction[0]][direction[1]] = newBoard[origin[0]][origin[1]];
-    newBoard[origin[0]][origin[1]] = "E";
+    newBoard[destination.row][destination.column] = newBoard[origin.row][origin.column];
+    newBoard[origin.row][origin.column] = "E";
     setChessBoard(newBoard);
     toggleOnMove();
   }
@@ -124,12 +119,13 @@ function Board(){
   }
 
   function tileDrop(event, rowIndex, columnIndex) {
-    const data = event.dataTransfer.getData("tile");
-    const fromTile = JSON.parse(data);
-    const movingPieceColor = chessBoard[fromTile[0]][fromTile[1]][0];
+    const data = event.dataTransfer.getData("origin");
+    const origin = JSON.parse(data);
+    const movingPieceColor = chessBoard[origin.row][origin.column][0];
 
     if (onMove === movingPieceColor){
-      tryMove(fromTile, [rowIndex, columnIndex]);
+      const destination = {row: rowIndex, column: columnIndex};
+      tryMove(origin, destination);
     } else {
       console.log((onMove==="W" ? "White" : "Black") + " is on move");
     }
@@ -139,8 +135,8 @@ function Board(){
   }
 
   function pieceDragStart(event, rowIndex, columnIndex){
-    const data = JSON.stringify([rowIndex, columnIndex]);
-    event.dataTransfer.setData("tile", data);
+    const data = JSON.stringify({row: rowIndex, column: columnIndex});
+    event.dataTransfer.setData("origin", data);
   }
 
 
