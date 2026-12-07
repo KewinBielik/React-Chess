@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 // import whitePawnImg from './assets/Chess_plt60.png'
 // import whiteRookImg from './assets/Chess_WR.png'
 // import whiteKnightImg from './assets/Chess_WN.png'
@@ -54,6 +54,8 @@ function Board(){
   
   const [chessBoard, setChessBoard] = useState(initialBoard);
   const [onMove, setOnMove] = useState("W");
+  
+  const lastMove = useRef(null);
 
   function tryMove(origin, destination){
     const movePossible = checkMove(origin, destination);
@@ -91,27 +93,81 @@ function Board(){
   }
 
   function canPawnMove(origin, destination){
+
+    function canEnPassant() {
+      console.log(lastMove);
+      if (chessBoard[lastMove.current.destination.row][lastMove.current.destination.column][1] === "P") {
+        if (lastMove.current.origin.row - forwardDirection === destination.row && lastMove.current.destination.column === destination.column ) {
+          console.log("En passant possible");
+          return true;
+        }
+      } 
+      console.log("En passant not possible");
+      return false;
+    }
     
-    const up = onMove === "W" ? 1 : -1;
-    let startingRow = onMove === "W" ? 1 : 6;
+    const forwardDirection = onMove === "W" ? 1 : -1;
+    
+    if ((destination.row - origin.row) * forwardDirection <= 0) {
+      console.log("Pawns cant move backwards (or on the same row)")
+      return false;
+    }
+    
+    const startingRow = onMove === "W" ? 1 : 6;
+    const distance = (destination.row - origin.row) * forwardDirection;
+    const isCapture = chessBoard[destination.row][destination.column] !== "E";
 
-    // if (origin[1] === destination[1]) { // same collumn 
-    //   if (chessBoard[destination[0]][destination[1]] !== "E") { // if square not empty
-    //     console.log("Pawn cant capture forward");
-    //     return false
-    //   }
-    //   if (destination[0] - origin[0] == 1 * up)
-    // }
-
+    if (origin.column === destination.column && !isCapture) { 
+      if (distance > 2) {
+        console.log("Pawns can move up by 1 square (or 2 from the starting tile");
+        return false;
+      } else if (distance === 2) {
+        console.log("Pawn moves 2 squares up - legal if on starting row")
+        return origin.row === startingRow;
+      } else {
+        console.log("Pawn moves up by 1 square");
+        return true;
+      }
+    } else if (Math.abs(origin.column - destination.column) === 1) {
+      
+      if (lastMove.current !== null && !isCapture){
+        return canEnPassant();
+      }
+      
+      console.log("Pawn captures - legal if there is a piece to capture")
+      return isCapture;
+    } else {
+      console.log("Illegal pawn move")
+      return false;
+    }
+      
+    
+    console.log("Unchecked move");
     return true;
   }
 
+
+
   function movePiece(origin, destination){
+    
+    
+    
     let newBoard = chessBoard.map(row => [...row]); 
     newBoard[destination.row][destination.column] = newBoard[origin.row][origin.column];
+    
+    // If En Passant - remove the pawn that sits on the other tile
+    if (
+      chessBoard[origin.row][origin.column][1] === "P" && 
+      chessBoard[destination.row][destination.column] === "E" &&
+      destination.column !== origin.column ) {
+        newBoard[lastMove.current.destination.row][lastMove.current.destination.column] = "E";
+      }
+      
     newBoard[origin.row][origin.column] = "E";
+      
     setChessBoard(newBoard);
     toggleOnMove();
+    lastMove.current = {origin: origin, destination: destination};
   }
 
   function toggleOnMove(){
