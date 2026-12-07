@@ -15,14 +15,14 @@ import { useEffect, useState } from 'react'
 
 
 const initialBoard = [
-  ["BR", "BN", "BB", "BQ", "BK", "BB", "BN", "BR"],
-  ["BP", "BP", "BP", "BP", "BP", "BP", "BP", "BP"],
-  ["E", "E", "E", "E", "E", "E", "E", "E",],
-  ["E", "E", "E", "E", "E", "E", "E", "E",],
-  ["E", "E", "E", "E", "E", "E", "E", "E",],
-  ["E", "E", "E", "E", "E", "E", "E", "E",],
+  ["WR", "WN", "WB", "WQ", "WK", "WB", "WN", "WR"],
   ["WP", "WP", "WP", "WP", "WP", "WP", "WP", "WP",],
-  ["WR", "WN", "WB", "WQ", "WK", "WB", "WN", "WR"]
+  ["E", "E", "E", "E", "E", "E", "E", "E",],
+  ["E", "E", "E", "E", "E", "E", "E", "E",],
+  ["E", "E", "E", "E", "E", "E", "E", "E",],
+  ["E", "E", "E", "E", "E", "E", "E", "E",],
+  ["BP", "BP", "BP", "BP", "BP", "BP", "BP", "BP"],
+  ["BR", "BN", "BB", "BQ", "BK", "BB", "BN", "BR"]
 ]
 
 
@@ -93,12 +93,12 @@ function Board(){
 
   function canPawnMove(origin, direction){
     
-    // const up = 1;
-    // const startingRow = 6;
-    // if (onMove === "B") {
-    //   up = -1;
-    //   startingRow = 1;
-    // }
+    const up = 1;
+    const startingRow = 1;
+    if (onMove === "B") {
+      up = -1;
+      startingRow = 6;
+    }
 
     // if (origin[1] === direction[1]) { // same collumn 
     //   if (chessBoard[direction[0]][direction[1]] !== "E") { // if square not empty
@@ -108,54 +108,6 @@ function Board(){
     //   if (direction[0] - origin[0] == 1 * up)
     // }
 
-
-    if (onMove ==="W"){
-      if (origin[0] <= direction[0]) {
-        console.log("white pawn cant go back");
-        return false;
-      } else if (origin[1] !== direction[1]) {
-        if (Math.abs(origin[1] - direction[1]) > 1 || origin[0] - direction[0] !== 1) {
-          console.log("white pawn cant go sideways like this");
-          return false;
-        } else {
-          if (chessBoard[direction[0]][direction[1]][0] === "B") {
-            console.log("white captures black, legal");
-          } else {
-            console.log("no black piece to capture");
-            return false;
-          }
-        }
-      } else if (origin[0] === 6 && direction[0] === 4 && origin[1] === direction[1]) {
-        console.log("white pawn on 2nd row, can move 2 squares up");
-        return true;
-      } else if (origin[0] - direction[0] > 1) {
-        console.log("white pawn can't move more than 1 square");
-        return false;
-      } 
-    } else {
-      if (origin[0] >= direction[0]) {
-        console.log("black pawn cant go back");
-        return false;
-      } else if (origin[1] !== direction[1]) {
-        if (Math.abs(origin[1] - direction[1]) > 1 || origin[0] - direction[0] !== -1) {
-          console.log("black pawn cant go sideways like this");
-          return false;
-        } else {
-          if (chessBoard[direction[0]][direction[1]][0] === "W") {
-            console.log("black captures white, legal");
-          } else {
-            console.log("no white piece to capture");
-            return false;
-          }
-        }
-      } else if (origin[0] === 1 && direction[0] === 3 && origin[1] === direction[1]) {
-        console.log("black pawn on 7th row, can move 2 squares down")
-        return true;
-      } else if (origin[0] - direction[0] < -1) {
-        console.log("black pawn can't move more than 1 square");
-        return false;
-      }
-    }
     return true;
   }
 
@@ -207,7 +159,7 @@ function Board(){
       <Tile 
       key={columnIndex}
       tileDrop={(e)=>{tileDrop(e, rowIndex, columnIndex)}}
-      isBlack={!((rowIndex + columnIndex)%2===0)}
+      isBlack={(rowIndex + columnIndex)%2===0}
       piece={tile !== "E" && 
         <Piece 
         onDragStart={(e)=>{pieceDragStart(e, rowIndex, columnIndex)}}
