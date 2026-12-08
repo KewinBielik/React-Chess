@@ -1,22 +1,27 @@
-export function isEnPassant(origin, destination, lastMove) {
-    console.log("asd");
+export function isEnPassant(destination, lastMove) {
+    
+    if (!lastMove){
+        console.log("First move of the game, no need to check en passant") 
+        return false;
+    }
+    
+    if (lastMove.piece[1] !== "P"){
+        return false;
+    } 
+    
+    const distance = lastMove.destination.row - lastMove.origin.row; 
+
+    if (Math.abs(distance) !== 2) {
+        return false;
+    } else if (destination.row ===  lastMove.destination.row + (-1/2 * distance) && destination.column === lastMove.destination.column)
+    {
+        return true;
+    }
 }
 
 export function checkMove(origin, destination, onMove, chessBoard, lastMove){
     
     function canPawnMove(){
-
-        function canEnPassant() {
-          console.log(lastMove);
-          if (lastMove.piece[1] === "P") {
-            if (lastMove.origin.row - forwardDirection === destination.row && lastMove.destination.column === destination.column ) {
-              console.log("En passant possible");
-              return true;
-            }
-          } 
-          console.log("En passant not possible");
-          return false;
-        }
         
         const forwardDirection = onMove === "W" ? 1 : -1;
         
@@ -40,10 +45,10 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
             console.log("Pawn moves up by 1 square");
             return true;
           }
-        } else if (Math.abs(origin.column - destination.column) === 1) {
+        } else if (Math.abs(origin.column - destination.column) === 1 && distance === 1) {
           
           if (lastMove !== null && !isCapture){
-            return canEnPassant();
+            return isEnPassant(destination, lastMove);
           }
           
           console.log("Pawn captures - legal if there is a piece to capture")
@@ -52,14 +57,10 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
           console.log("Illegal pawn move")
           return false;
         }
-          
-        
-        console.log("Unchecked move");
-        return true;
       }
 
 
-
+    // Refuse moving the piece in the same place or capturing own pieces
     if (origin.row === destination.row && origin.column === destination.column){
       console.log("moving in place, not legal");
       return false;

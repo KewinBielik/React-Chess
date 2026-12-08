@@ -46,8 +46,8 @@ function Board(){
   const playedMovesList = useRef([]);
 
   function tryMove(origin, destination){
-    const previous = playedMovesList.current.at(-1);
-    const movePossible = moves.checkMove(origin, destination, onMove, chessBoard, previous);
+    const lastMove = playedMovesList.current.at(-1);
+    const movePossible = moves.checkMove(origin, destination, onMove, chessBoard, lastMove);
     if (movePossible) {
       movePiece(origin, destination);
     }
@@ -59,13 +59,16 @@ function Board(){
     
     let newBoard = chessBoard.map(row => [...row]); 
     
-    // If En Passant - remove the pawn that sits on the other tile
-    if (
-      chessBoard[origin.row][origin.column][1] === "P" && 
-      chessBoard[destination.row][destination.column] === "E" &&
-      destination.column !== origin.column ) {
-        newBoard[playedMovesList.current.at(-1).destination.row][playedMovesList.current.at(-1).destination.column] = "E";
+    // En Passant check
+    if (chessBoard[origin.row][origin.column][1] === "P")
+    {
+      const lastMove = playedMovesList.current.at(-1);
+      console.log(lastMove);
+      if (moves.isEnPassant(destination, lastMove)) {
+        newBoard[lastMove.destination.row][lastMove.destination.column] = "E";
+        console.log("EN PASSANT DETECTED");
       }
+    } 
       
     // Move piece
     newBoard[destination.row][destination.column] = newBoard[origin.row][origin.column];
