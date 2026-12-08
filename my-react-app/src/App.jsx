@@ -122,8 +122,8 @@ function Board(){
         console.log("Pawns can move up by 1 square (or 2 from the starting tile");
         return false;
       } else if (distance === 2) {
-        console.log("Pawn moves 2 squares up - legal if on starting row")
-        return origin.row === startingRow;
+        console.log("Pawn moves 2 squares up - legal if on starting row and if the line is clear")
+        return origin.row === startingRow && chessBoard[destination.row - forwardDirection][destination.column] === "E";
       } else {
         console.log("Pawn moves up by 1 square");
         return true;
