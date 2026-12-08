@@ -1,3 +1,6 @@
+export function isEnPassant(origin, destination, lastMove) {
+    console.log("asd");
+}
 
 export function checkMove(origin, destination, onMove, chessBoard, lastMove){
     
@@ -5,8 +8,8 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
 
         function canEnPassant() {
           console.log(lastMove);
-          if (chessBoard[lastMove.current.destination.row][lastMove.current.destination.column][1] === "P") {
-            if (lastMove.current.origin.row - forwardDirection === destination.row && lastMove.current.destination.column === destination.column ) {
+          if (lastMove.piece[1] === "P") {
+            if (lastMove.origin.row - forwardDirection === destination.row && lastMove.destination.column === destination.column ) {
               console.log("En passant possible");
               return true;
             }
@@ -39,7 +42,7 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
           }
         } else if (Math.abs(origin.column - destination.column) === 1) {
           
-          if (lastMove.current !== null && !isCapture){
+          if (lastMove !== null && !isCapture){
             return canEnPassant();
           }
           

@@ -43,10 +43,11 @@ function Board(){
   const [chessBoard, setChessBoard] = useState(initialBoard);
   const [onMove, setOnMove] = useState("W");
   
-  const lastMove = useRef(null);
+  const playedMovesList = useRef([]);
 
   function tryMove(origin, destination){
-    const movePossible = moves.checkMove(origin, destination, onMove, chessBoard, lastMove);
+    const previous = playedMovesList.current.at(-1);
+    const movePossible = moves.checkMove(origin, destination, onMove, chessBoard, previous);
     if (movePossible) {
       movePiece(origin, destination);
     }
@@ -63,7 +64,7 @@ function Board(){
       chessBoard[origin.row][origin.column][1] === "P" && 
       chessBoard[destination.row][destination.column] === "E" &&
       destination.column !== origin.column ) {
-        newBoard[lastMove.current.destination.row][lastMove.current.destination.column] = "E";
+        newBoard[playedMovesList.current.at(-1).destination.row][playedMovesList.current.at(-1).destination.column] = "E";
       }
       
     // Move piece
@@ -71,8 +72,11 @@ function Board(){
     newBoard[origin.row][origin.column] = "E";
       
     setChessBoard(newBoard);
-    toggleOnMove();
-    lastMove.current = {origin: origin, destination: destination};
+    toggleOnMove(); 
+    playedMovesList.current.push({
+      origin: origin, 
+      destination: destination, 
+      piece: newBoard[destination.row][destination.column]});
   }
 
   function toggleOnMove(){
