@@ -55,8 +55,6 @@ function Board(){
 
   function movePiece(origin, destination){
     
-    
-    
     let newBoard = chessBoard.map(row => [...row]); 
     
     // En Passant check

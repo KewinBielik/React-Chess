@@ -19,8 +19,38 @@ export function isEnPassant(destination, lastMove) {
     }
 }
 
+
 export function checkMove(origin, destination, onMove, chessBoard, lastMove){
     
+    function scanRow() {
+        const from = origin.column > destination.column ? destination.column : origin.column;
+        const to = origin.column > destination.column ? origin.column : destination.column;
+
+        for (let i = from + 1; i < to; i ++) {
+            if (chessBoard[origin.row][i] !== "E")
+            {
+                console.log("row not clear");
+                return false;
+            }
+        }
+        return true;
+
+    }
+
+    function scanColumn() {
+        const from = origin.row > destination.row ? destination.row : origin.row;
+        const to = origin.row > destination.row ? origin.row : destination.row;
+
+        for (let i = from + 1; i < to; i ++) {
+            if (chessBoard[i][origin.column] !== "E")
+            {
+                console.log("column not clear");
+                return false;
+            }
+        }
+        return true;
+    }
+
     function canPawnMove(){
         
         const forwardDirection = onMove === "W" ? 1 : -1;
@@ -59,6 +89,16 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
         }
       }
 
+    function canRookMove() {
+        if (origin.row === destination.row) { // Moving left or right
+            return scanRow();
+        } else if ( origin.column === destination.column) { // Moving up or down
+            return scanColumn();
+        } else { // Diagonal move attempt
+            console.log("Rooks can't move diagonally");
+            return false;
+        }
+    }
 
     // Refuse moving the piece in the same place or capturing own pieces
     if (origin.row === destination.row && origin.column === destination.column){
@@ -74,7 +114,7 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
     if (piece[1]==="P"){
       return canPawnMove();
     } else if (piece[1]==="R") {
-      console.log("A rook move");
+      return canRookMove();
     } else if (piece[1]==="N") {
       console.log("A Knight move");
     } else if (piece[1]==="B") {
