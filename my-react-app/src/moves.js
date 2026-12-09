@@ -144,6 +144,22 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
 
     }
 
+    function canKnightMove() {
+
+      const rowDiff = Math.abs(destination.row - origin.row);
+      const columnDiff = Math.abs(destination.column - origin.column);
+
+      if (rowDiff === 2 && columnDiff === 1) {
+        console.log("legal Knight move");
+      } else if (rowDiff === 1 && columnDiff === 2) {
+        console.log("legal Knight move");
+      } else {
+        console.log("illegal knight move");
+        return false;
+      }
+      return true;
+    }
+
 
     // Refuse moving the piece in the same place or capturing own pieces
     if (origin.row === destination.row && origin.column === destination.column){
@@ -161,7 +177,7 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
     } else if (piece[1]==="R") {
       return canRookMove();
     } else if (piece[1]==="N") {
-      console.log("A Knight move");
+      return canKnightMove();
     } else if (piece[1]==="B") {
       return canBishopMove();
     } else if (piece[1]==="K") {
