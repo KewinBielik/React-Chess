@@ -23,10 +23,10 @@ export function isEnPassant(destination, lastMove) {
 export function checkMove(origin, destination, onMove, chessBoard, lastMove){
     
     function scanRow() {
-        const from = origin.column > destination.column ? destination.column : origin.column;
-        const to = origin.column > destination.column ? origin.column : destination.column;
+        
+        const direction = origin.column < destination.column ? 1 : -1;
 
-        for (let i = from + 1; i < to; i ++) {
+        for (let i = origin.column + direction; i !== destination.column; i += direction) {
             if (chessBoard[origin.row][i] !== "E")
             {
                 console.log("row not clear");
@@ -38,10 +38,10 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
     }
 
     function scanColumn() {
-        const from = origin.row > destination.row ? destination.row : origin.row;
-        const to = origin.row > destination.row ? origin.row : destination.row;
+        
+        const direction = origin.row < destination.row ? 1 : -1;
 
-        for (let i = from + 1; i < to; i ++) {
+        for (let i = origin.row + direction; i !== destination.row; i += direction) {
             if (chessBoard[i][origin.column] !== "E")
             {
                 console.log("column not clear");
