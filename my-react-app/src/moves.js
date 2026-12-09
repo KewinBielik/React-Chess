@@ -130,6 +130,20 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
       }
     }
 
+    function canKingMove() {
+
+      const rowDiff = Math.abs(destination.row - origin.row);
+      const columnDiff = Math.abs(destination.column - origin.column);
+
+      if (rowDiff > 1 || columnDiff > 1) {
+        console.log("King cant move so far");
+        return false
+      } else {
+        return canBishopMove() || canRookMove();
+      }
+
+    }
+
 
     // Refuse moving the piece in the same place or capturing own pieces
     if (origin.row === destination.row && origin.column === destination.column){
@@ -151,7 +165,7 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
     } else if (piece[1]==="B") {
       return canBishopMove();
     } else if (piece[1]==="K") {
-      console.log("A King move");
+      return canKingMove();
     } else if (piece[1]==="Q") {
       return canRookMove() || canBishopMove();
     }
