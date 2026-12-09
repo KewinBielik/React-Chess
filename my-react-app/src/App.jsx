@@ -43,14 +43,54 @@ function Board(){
   const [chessBoard, setChessBoard] = useState(initialBoard);
   const [onMove, setOnMove] = useState("W");
   
-  const playedMovesList = useRef([]);
+  const [blackKing, setBlackKing] = useState({row: 7, column: 4});
+  const [whiteKing, setWhiteKing] = useState({row: 0, column: 4});
+
+  const playedMovesList = useRef([]); 
 
   function tryMove(origin, destination){
     const lastMove = playedMovesList.current.at(-1);
-    const movePossible = moves.checkMove(origin, destination, onMove, chessBoard, lastMove);
+    const movePossible = moves.checkMove(origin, destination, chessBoard, lastMove);
     if (movePossible) {
-      movePiece(origin, destination);
+      let newBoard = chessBoard.map(row => [...row]);
+
+        // En Passant check
+      if (chessBoard[origin.row][origin.column][1] === "P")
+        {
+          const lastMove = playedMovesList.current.at(-1);
+          console.log(lastMove);
+          if (moves.isEnPassant(destination, lastMove)) {
+            newBoard[lastMove.destination.row][lastMove.destination.column] = "E";
+            console.log("EN PASSANT DETECTED");
+          }
+        }
+        
+      // Move piece
+      newBoard[destination.row][destination.column] = newBoard[origin.row][origin.column];
+      newBoard[origin.row][origin.column] = "E";
+
+      // Check for Checks!
+
+
+      const lastMove = {
+        origin: origin, 
+        destination: destination, 
+        piece: newBoard[destination.row][destination.column]}
+        playedMovesList.current.push(lastMove);
+        
+        if (lastMove.piece[1] === "K") {
+          const newKing = {row: lastMove.destination.row, column: lastMove.destination.column};
+          if (onMove === "B") {
+            setBlackKing(newKing) 
+          } else {
+            setWhiteKing(newKing)
+          } 
+        }
+        setChessBoard(newBoard);
+        toggleOnMove(); 
     }
+
+  
   }
 
   function movePiece(origin, destination){
