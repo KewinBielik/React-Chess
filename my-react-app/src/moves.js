@@ -51,6 +51,23 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
         return true;
     }
 
+    // function assumes that the diagonal is correct.
+    function scanDiagonal() {
+        const rowDirection = origin.row < destination.row ? 1: -1;
+        const columnDirection = origin.column < destination.column ? 1: -1;
+
+        for (let scanningTile = {row: origin.row + rowDirection, column: origin.column + columnDirection};
+          scanningTile.row !== destination.row; 
+          scanningTile.row += rowDirection, scanningTile.column += columnDirection
+        ) {
+          if (chessBoard[scanningTile.row][scanningTile.column] !== "E") {
+            console.log("diagonal not clear");
+            return false;
+          }
+        }
+        return true;
+    }
+
     function canPawnMove(){
         
         const forwardDirection = onMove === "W" ? 1 : -1;
@@ -100,6 +117,21 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
         }
     }
 
+    function canBishopMove() {
+      
+      const rowDiff = Math.abs(destination.row - origin.row);
+      const columnDiff = Math.abs(destination.column - origin.column);
+      if (rowDiff === columnDiff) {
+        console.log("scan diagonal");
+        return scanDiagonal();
+      } else {
+        console.log("not a straight diagonal");
+        return false;
+      }
+      
+      return true;
+    }
+
     // Refuse moving the piece in the same place or capturing own pieces
     if (origin.row === destination.row && origin.column === destination.column){
       console.log("moving in place, not legal");
@@ -118,7 +150,7 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
     } else if (piece[1]==="N") {
       console.log("A Knight move");
     } else if (piece[1]==="B") {
-      console.log("A Bishop move");
+      return canBishopMove();
     } else if (piece[1]==="K") {
       console.log("A King move");
     } else if (piece[1]==="Q") {
