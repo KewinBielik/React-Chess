@@ -128,9 +128,8 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
         console.log("not a straight diagonal");
         return false;
       }
-      
-      return true;
     }
+
 
     // Refuse moving the piece in the same place or capturing own pieces
     if (origin.row === destination.row && origin.column === destination.column){
@@ -154,7 +153,7 @@ export function checkMove(origin, destination, onMove, chessBoard, lastMove){
     } else if (piece[1]==="K") {
       console.log("A King move");
     } else if (piece[1]==="Q") {
-      console.log("A Queen move");
+      return canRookMove() || canBishopMove();
     }
     return true;
   }
