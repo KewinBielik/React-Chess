@@ -14,7 +14,8 @@ const initialBoard = [
 ]
 
 function Tile({ tileDrop, isBlack, piece}){
-            
+     
+
   return (
     <div 
     className={`tile ${isBlack ? "black" : ""}`}
@@ -70,6 +71,8 @@ function Board(){
       newBoard[origin.row][origin.column] = "E";
 
       // Check for Checks!
+      const king = onMove === "W" ? whiteKing : blackKing;
+      const SelfCheck = moves.isChecked(king, newBoard);
 
 
       const lastMove = {
@@ -144,6 +147,9 @@ function Board(){
     const data = JSON.stringify({row: rowIndex, column: columnIndex});
     event.dataTransfer.setData("origin", data);
   }
+
+
+  
 
 
   const domBoard = 
