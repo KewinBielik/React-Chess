@@ -1,21 +1,32 @@
 export function isChecked(king, chessBoard) {
  
-  console.log("chessBoard check:");
-  console.log(chessBoard);  
+  
 
   function isAttacked() {
+    console.log("checking if tile can attack:");
+    console.log(scannedTile);
     if (scannedTile) {
-      console.log("checking if tile can attack - " + scannedTile.row + " " + scannedTile.column);
-      if (chessBoard[scannedTile.row][scannedTile.column] !== kingColor) {
+      if (scannedTile.row < 0 || scannedTile.row > 7 || scannedTile.column < 0 || scannedTile.column > 7) return false;
+
+      if (chessBoard[scannedTile.row][scannedTile.column][0] !== kingColor &&
+        chessBoard[scannedTile.row][scannedTile.column][0] !== "E"
+      ) {
+        console.log(chessBoard[scannedTile.row][scannedTile.column][0]);
+        console.log(kingColor);
         if(checkMove(scannedTile, king, chessBoard, null)){
+          console.log("King is being attacked from this file:" + scannedTile.row + " " + scannedTile.column);
           return true;
         }
       }
-    }  
+    }
+    return false;  
   }
- 
-  const kingColor = chessBoard[king.row][king.column][1];
   
+
+  const kingColor = chessBoard[king.row][king.column][0];
+  console.log("set the kingColor to " + kingColor);
+  console.log(king);
+  console.log(chessBoard);
   
   let target = {row: king.row, column: 0};
   let scannedTile = scanRow(king, target, chessBoard);
@@ -41,19 +52,25 @@ export function isChecked(king, chessBoard) {
   if (king.row !== 0 && king.column !== 0) {
     const difference = Math.abs(king.row - king.column);
     king.row >= king.column ? 
-      target = {row: difference, column: 0} : 
-      target = {row: 0, column: difference}
-
-    scannedTile = scanDiagonal(king, target);
+    target = {row: difference, column: 0} : 
+    target = {row: 0, column: difference}
+    
+    scannedTile = scanDiagonal(king, target, chessBoard);
+    if (!scannedTile) scannedTile = target;
+    console.log("Scaning bottom left diagonal:");
+    console.log(scannedTile);
     if(isAttacked()) return true; 
   }
 
   if (king.row !== 7 && king.column !== 0) {
     distanceUp >= king.column ?
-      target = {row: king.row + distanceUp, column: 0} :
-      target = {row: 7, column: king.column - distanceUp} 
-
+    target = {row: king.row + distanceUp, column: 0} :
+    target = {row: 7, column: king.column - distanceUp} 
+    
     scannedTile = scanDiagonal(king, target, chessBoard);
+    if (!scannedTile) scannedTile = target;
+    console.log("Scaning top left diagonal");
+    console.log(scannedTile);
     if(isAttacked()) return true;
   }
 
@@ -61,8 +78,11 @@ export function isChecked(king, chessBoard) {
     distanceUp >= distanceRight ?
     target = {row: king.row + distanceRight, column: 7} :
     target = {row: 7, column: king.column + distanceUp}
-
-  scannedTile = scanDiagonal(king, target, chessBoard);
+    
+    scannedTile = scanDiagonal(king, target, chessBoard);
+    if (!scannedTile) scannedTile = target;
+    console.log("Scaning top right diagonal");
+    console.log(scannedTile);
   if(isAttacked()) return true;
 }
 
@@ -70,17 +90,56 @@ export function isChecked(king, chessBoard) {
     king.row >= distanceRight ?
     target = {row: king.row - distanceRight, column: 7} :
     target = {row: 0, column: king.column + king.row}
-  
-  scannedTile = scanDiagonal(king, target, chessBoard);
+    
+    scannedTile = scanDiagonal(king, target, chessBoard);
+    if (!scannedTile) scannedTile = target;
+    console.log("Scaning bottom right diagonal");
+    console.log(scannedTile);
   if(isAttacked()) return true;
 }
 
+  console.log("Checking for knights:");
+  scannedTile = {row: king.row + 2, column: king.column + 1};
+  if (scannedTile.row <= 7 && scannedTile.column <= 7) {
+    if(isAttacked()) return true;
+  }
+  scannedTile.column = king.column - 1;
+  if(scannedTile.column >= 0) {
+    if(isAttacked()) return true;
+  }
+
+  scannedTile.row = king.row - 2;
+  if(scannedTile.row >= 0) {
+    if(isAttacked()) return true;
+  }
+
+  scannedTile.column = king.column + 1;
+  if (scannedTile.column <= 7) {
+    if(isAttacked()) return true;
+  }
+
+  scannedTile = {row: king.row + 1, column: king.column - 2};
+  if (scannedTile.row <= 7 && scannedTile.column >= 0) {
+    if(isAttacked()) return true;
+  }
+
+  scannedTile.row = king.row - 1;
+  if (scannedTile.row >= 0) {
+    if(isAttacked()) return true;
+  }
+
+  scannedTile.column = king.column + 2;
+  if (scannedTile.column <= 7) {
+    if(isAttacked()) return true;
+  }
+
+  scannedTile.row = king.row + 1;
+  if (scannedTile.row <= 7) {
+    if(isAttacked()) return true;
+  }
+
   console.log("the King is safe");
   return false;
-    
-
-  
-
 
 }
 
@@ -108,9 +167,6 @@ export function isEnPassant(destination, lastMove) {
 
 
 function scanColumn(origin, destination, chessBoard) {
-  
-  console.log("this is the board that scanColumn sees:")
-  console.log(chessBoard);
 
   if (origin.row === destination.row){
     return null;
@@ -119,7 +175,6 @@ function scanColumn(origin, destination, chessBoard) {
   const direction = origin.row < destination.row ? 1 : -1;
 
   for (let i = origin.row + direction; i !== destination.row; i += direction) {
-      console.log(i + " " + origin.column );
       if (chessBoard[i][origin.column] !== "E")
       {
           console.log("column not clear");
@@ -155,8 +210,6 @@ function scanDiagonal(origin, destination, chessBoard) {
   const rowDirection = origin.row < destination.row ? 1: -1;
   const columnDirection = origin.column < destination.column ? 1: -1;
 
-  console.log("About to start the diagonal scan, checking the chessboard:");
-  console.log(chessBoard);
 
   for (let scannedTile = {row: origin.row + rowDirection, column: origin.column + columnDirection};
     scannedTile.row !== destination.row && scannedTile.column !== destination.column; 
@@ -168,6 +221,7 @@ function scanDiagonal(origin, destination, chessBoard) {
       return scannedTile;
     }
   }
+  console.log("diagonal clear");
   return null;
 }
 

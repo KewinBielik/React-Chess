@@ -59,7 +59,6 @@ function Board(){
       if (chessBoard[origin.row][origin.column][1] === "P")
         {
           const lastMove = playedMovesList.current.at(-1);
-          console.log(lastMove);
           if (moves.isEnPassant(destination, lastMove)) {
             newBoard[lastMove.destination.row][lastMove.destination.column] = "E";
             console.log("EN PASSANT DETECTED");
@@ -71,8 +70,22 @@ function Board(){
       newBoard[origin.row][origin.column] = "E";
 
       // Check for Checks!
-      const king = onMove === "W" ? whiteKing : blackKing;
-      const SelfCheck = moves.isChecked(king, newBoard);
+      let king = onMove === "W" ? whiteKing : blackKing;
+      if (newBoard[king.row][king.column][0] !== onMove) {
+        king = destination;
+      }
+      const selfCheck = moves.isChecked(king, newBoard);
+
+      if (selfCheck) {
+        console.log("This move cannot be played, self check");
+        return;
+      }
+
+      king = onMove === "W" ? blackKing : whiteKing;
+      const enemyCheck = moves.isChecked(king,newBoard) 
+      if (enemyCheck) {
+        console.log("CHECK!");
+      }
 
 
       const lastMove = {
