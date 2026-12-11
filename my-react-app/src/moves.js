@@ -3,16 +3,14 @@ export function isChecked(king, chessBoard) {
   
 
   function isAttacked() {
-    console.log("checking if tile can attack:");
-    console.log(scannedTile);
+
     if (scannedTile) {
       if (scannedTile.row < 0 || scannedTile.row > 7 || scannedTile.column < 0 || scannedTile.column > 7) return false;
 
       if (chessBoard[scannedTile.row][scannedTile.column][0] !== kingColor &&
         chessBoard[scannedTile.row][scannedTile.column][0] !== "E"
       ) {
-        console.log(chessBoard[scannedTile.row][scannedTile.column][0]);
-        console.log(kingColor);
+
         if(checkMove(scannedTile, king, chessBoard, null)){
           console.log("King is being attacked from this file:" + scannedTile.row + " " + scannedTile.column);
           return true;

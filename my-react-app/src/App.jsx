@@ -105,35 +105,6 @@ function Board(){
         setChessBoard(newBoard);
         toggleOnMove(); 
     }
-
-  
-  }
-
-  function movePiece(origin, destination){
-    
-    let newBoard = chessBoard.map(row => [...row]); 
-    
-    // En Passant check
-    if (chessBoard[origin.row][origin.column][1] === "P")
-    {
-      const lastMove = playedMovesList.current.at(-1);
-      console.log(lastMove);
-      if (moves.isEnPassant(destination, lastMove)) {
-        newBoard[lastMove.destination.row][lastMove.destination.column] = "E";
-        console.log("EN PASSANT DETECTED");
-      }
-    } 
-      
-    // Move piece
-    newBoard[destination.row][destination.column] = newBoard[origin.row][origin.column];
-    newBoard[origin.row][origin.column] = "E";
-      
-    setChessBoard(newBoard);
-    toggleOnMove(); 
-    playedMovesList.current.push({
-      origin: origin, 
-      destination: destination, 
-      piece: newBoard[destination.row][destination.column]});
   }
 
   function toggleOnMove(){
