@@ -50,24 +50,12 @@ function Board(){
   const playedMovesList = useRef([]); 
 
   function tryMove(origin, destination){
-    const lastMove = playedMovesList.current.at(-1);
+    let lastMove = playedMovesList.current.at(-1);
+
     const movePossible = moves.checkMove(origin, destination, chessBoard, lastMove);
     if (movePossible) {
       let newBoard = chessBoard.map(row => [...row]);
-
-        // En Passant check
-      if (chessBoard[origin.row][origin.column][1] === "P")
-        {
-          const lastMove = playedMovesList.current.at(-1);
-          if (moves.isEnPassant(destination, lastMove)) {
-            newBoard[lastMove.destination.row][lastMove.destination.column] = "E";
-            console.log("EN PASSANT DETECTED");
-          }
-        }
-        
-      // Move piece
-      newBoard[destination.row][destination.column] = newBoard[origin.row][origin.column];
-      newBoard[origin.row][origin.column] = "E";
+      newBoard = moves.movePiece(origin, destination, newBoard, lastMove);
 
       // Check for Checks!
       let king = onMove === "W" ? whiteKing : blackKing;
@@ -88,7 +76,7 @@ function Board(){
       }
 
 
-      const lastMove = {
+      lastMove = {
         origin: origin, 
         destination: destination, 
         piece: newBoard[destination.row][destination.column]}
@@ -120,11 +108,8 @@ function Board(){
       const destination = {row: rowIndex, column: columnIndex};
       tryMove(origin, destination);
     } else {
-      console.log((onMove==="W" ? "White" : "Black") + " is on move");
+      console.log(onMove==="W" ? "White" : "Black" + " is on move");
     }
-
-    // console.log(fromTile);
-    // console.log(rowIndex, columnIndex); 
   }
 
   function pieceDragStart(event, rowIndex, columnIndex){
