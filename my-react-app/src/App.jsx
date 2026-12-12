@@ -38,11 +38,37 @@ function Piece({imageSrc, onDragStart}){
   )
 }
 
+function Promotion({promotePiece, promoteColor}) {
+
+
+  return (
+    <div className='promotion'>
+    <img 
+    src={'/src/assets/Chess_' + promoteColor + 'Q.png'}
+    onClick={()=>{promotePiece(promoteColor + "Q")}}
+    />
+    <img 
+    src={'/src/assets/Chess_' + promoteColor + 'R.png'}
+    onClick={()=>{promotePiece(promoteColor + "R")}}
+    />
+    <img 
+    src={'/src/assets/Chess_' + promoteColor + 'B.png'}
+    onClick={()=>{promotePiece(promoteColor + "B")}}
+    />
+    <img 
+    src={'/src/assets/Chess_' + promoteColor + 'N.png'}
+    onClick={()=>{promotePiece(promoteColor + "N")}}
+    />
+    </div>
+  )
+}
+
 
 function Board(){
   
   const [chessBoard, setChessBoard] = useState(initialBoard);
   const [onMove, setOnMove] = useState("W");
+  const [promotion, setPromotion] = useState(null);
   
   const [blackKing, setBlackKing] = useState({row: 7, column: 4});
   const [whiteKing, setWhiteKing] = useState({row: 0, column: 4});
@@ -50,6 +76,12 @@ function Board(){
   const playedMovesList = useRef([]); 
 
   function tryMove(origin, destination){
+
+    if (promotion){
+      console.log("cant do moves while promoting");
+      return;
+    }
+
     let lastMove = playedMovesList.current.at(-1);
 
     const movePossible = moves.checkMove(origin, destination, chessBoard, lastMove);
@@ -68,6 +100,17 @@ function Board(){
         console.log("This move cannot be played, self check");
         return;
       }
+
+      // PROMOTION?
+      const movingPiece = newBoard[destination.row][destination.column];
+      if (movingPiece === "BP" && destination.row === 0 || 
+        movingPiece ==="WP" && destination.row === 7) {
+        setPromotion(destination);
+        newBoard[destination.row][destination.column] = "P";
+      } else {
+        toggleOnMove();
+      }
+
 
       king = onMove === "W" ? blackKing : whiteKing;
       const enemyCheck = moves.isChecked(king,newBoard) 
@@ -91,7 +134,6 @@ function Board(){
           } 
         }
         setChessBoard(newBoard);
-        toggleOnMove(); 
     }
   }
 
@@ -117,9 +159,13 @@ function Board(){
     event.dataTransfer.setData("origin", data);
   }
 
-
-  
-
+  function promotePiece(promoteTo) {
+    let newBoard = chessBoard.map(row => [...row]);
+    newBoard[promotion.row][promotion.column] = promoteTo;
+    setChessBoard(newBoard);
+    setPromotion(null);
+    toggleOnMove();
+  }
 
   const domBoard = 
   (
@@ -138,10 +184,18 @@ function Board(){
       tileDrop={(e)=>{tileDrop(e, rowIndex, columnIndex)}}
       isBlack={(rowIndex + columnIndex)%2===0}
       piece={tile !== "E" && 
+        tile !== "P" ?
         <Piece 
         onDragStart={(e)=>{pieceDragStart(e, rowIndex, columnIndex)}}
         imageSrc={'/src/assets/Chess_' + tile + ".png"}>
-        </Piece>}
+        </Piece> : tile === "P" &&
+        <Promotion
+        promotePiece={promotePiece}
+        promoteColor={onMove}
+        >
+
+        </Promotion>
+        }
         >
       </Tile>
       )}

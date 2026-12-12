@@ -42,3 +42,8 @@ h1 {
 .piece img {
   width: 80 px;
 }
+
+.promotion {
+  position: fixed;
+  background-color: gray;
+}
