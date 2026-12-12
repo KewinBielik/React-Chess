@@ -40,7 +40,6 @@ function Piece({imageSrc, onDragStart}){
 
 function Promotion({promotePiece, promoteColor}) {
 
-
   return (
     <div className='promotion'>
     <img 
@@ -73,7 +72,7 @@ function Board(){
   const [blackKing, setBlackKing] = useState({row: 7, column: 4});
   const [whiteKing, setWhiteKing] = useState({row: 0, column: 4});
 
-  const playedMovesList = useRef([]); 
+  const playedMoves = useRef([]); 
 
   function tryMove(origin, destination){
 
@@ -82,11 +81,11 @@ function Board(){
       return;
     }
 
-    let lastMove = playedMovesList.current.at(-1);
-
-    const movePossible = moves.checkMove(origin, destination, chessBoard, lastMove);
+    
+    const movePossible = moves.checkMove(origin, destination, chessBoard, playedMoves.current);
     if (movePossible) {
       let newBoard = chessBoard.map(row => [...row]);
+      let lastMove = playedMoves.current.at(-1);
       newBoard = moves.movePiece(origin, destination, newBoard, lastMove);
 
       // Check for Checks!
@@ -115,6 +114,7 @@ function Board(){
       king = onMove === "W" ? blackKing : whiteKing;
       const enemyCheck = moves.isChecked(king,newBoard) 
       if (enemyCheck) {
+        // CHECKMATE CHECK
         console.log("CHECK!");
       }
 
@@ -123,7 +123,7 @@ function Board(){
         origin: origin, 
         destination: destination, 
         piece: newBoard[destination.row][destination.column]}
-        playedMovesList.current.push(lastMove);
+        playedMoves.current.push(lastMove);
         
         if (lastMove.piece[1] === "K") {
           const newKing = {row: lastMove.destination.row, column: lastMove.destination.column};

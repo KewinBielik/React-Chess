@@ -9,7 +9,7 @@ export function isChecked(king, chessBoard) {
         chessBoard[scannedTile.row][scannedTile.column][0] !== "E"
       ) {
 
-        if(checkMove(scannedTile, king, chessBoard, null)){
+        if(checkMove(scannedTile, king, chessBoard, [null])){
           return true;
         }
       }
@@ -112,7 +112,7 @@ export function isChecked(king, chessBoard) {
   scannedTile.row = king.row + 1;
   if(isAttacked()) return true;
  
-  console.log(`The ${chessBoard[king.row][king.column]} is safe`);
+  // console.log(`The ${chessBoard[king.row][king.column]} is safe`);
   return false;
 
 }
@@ -220,15 +220,16 @@ function scanDiagonal(origin, destination, chessBoard) {
 
 
 
-export function checkMove(origin, destination, chessBoard, lastMove){
+export function checkMove(origin, destination, chessBoard, playedMoves){
     
+    const lastMove = playedMoves.at(-1);
 
     function canPawnMove(){
         
         const forwardDirection = onMove === "W" ? 1 : -1;
         
         if ((destination.row - origin.row) * forwardDirection <= 0) {
-          console.log("Pawns cant move backwards (or on the same row)")
+          // console.log("Pawns cant move backwards (or on the same row)")
           return false;
         }
         
@@ -238,13 +239,13 @@ export function checkMove(origin, destination, chessBoard, lastMove){
     
         if (origin.column === destination.column && !isCapture) { 
           if (distance > 2) {
-            console.log("Pawns can move up by 1 square (or 2 from the starting tile");
+            // console.log("Pawns can move up by 1 square (or 2 from the starting tile");
             return false;
           } else if (distance === 2) {
-            console.log("Pawn moves 2 squares up - legal if on starting row and if the line is clear")
+            // console.log("Pawn moves 2 squares up - legal if on starting row and if the line is clear")
             return origin.row === startingRow && chessBoard[destination.row - forwardDirection][destination.column] === "E";
           } else {
-            console.log("Pawn moves up by 1 square");
+            // console.log("Pawn moves up by 1 square");
             return true;
           }
         } else if (Math.abs(origin.column - destination.column) === 1 && distance === 1) {
@@ -253,10 +254,10 @@ export function checkMove(origin, destination, chessBoard, lastMove){
             return isEnPassant(destination, lastMove);
           }
           
-          console.log("Pawn captures - legal if there is a piece to capture")
+          // console.log("Pawn captures - legal if there is a piece to capture")
           return isCapture;
         } else {
-          console.log("Illegal pawn move")
+          // console.log("Illegal pawn move")
           return false;
         }
       }
@@ -265,7 +266,7 @@ export function checkMove(origin, destination, chessBoard, lastMove){
         if (origin.row === destination.row) { // Moving left or right
             const somethingIsBlocking = scanRow(origin, destination, chessBoard);
             if (somethingIsBlocking) {
-              console.log("Rook row move, can't jump over");
+              // console.log("Rook row move, can't jump over");
               return false;
             } else {
               return true;
@@ -273,13 +274,13 @@ export function checkMove(origin, destination, chessBoard, lastMove){
         } else if ( origin.column === destination.column) { // Moving up or down
             const somethingIsBlocking = scanColumn(origin, destination, chessBoard);
             if (somethingIsBlocking) {
-              console.log("Rook column move, can't jump over");
+              // console.log("Rook column move, can't jump over");
               return false;
             } else {
               return true;
             }
         } else { // Diagonal move attempt
-            console.log("Rooks can't move diagonally");
+            // console.log("Rooks can't move diagonally");
             return false;
         }
     }
@@ -305,6 +306,30 @@ export function checkMove(origin, destination, chessBoard, lastMove){
 
       const rowDiff = Math.abs(destination.row - origin.row);
       const columnDiff = Math.abs(destination.column - origin.column);
+
+      if (onMove === "W") {
+        if (origin.row === 0 && origin.column === 4) {
+          if (destination.row === 0 && destination.column === 2) {
+            console.log("White Queen side castle");
+            return true;
+          }
+          if (destination.row === 0 && destination.column === 6) {
+            console.log("White King side castle")
+            return true;
+          }
+        }
+      } else {
+        if (origin.row === 7 && origin.column === 4) {
+          if (destination.row === 7 && destination.column === 2) {
+            console.log("Black Queen side castle");
+            return true;
+          }
+          if (destination.row === 7 && destination.column === 6) {
+            console.log("Black King side castle");
+            return true;
+          }
+        }
+      }
 
       if (rowDiff > 1 || columnDiff > 1) {
         console.log("King cant move so far");
