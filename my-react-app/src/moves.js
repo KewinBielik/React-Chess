@@ -1,48 +1,50 @@
 export function isChecked(king, chessBoard) {
  
-  function isAttacked() {
+  function isAttackedFrom(tile) {
+    console.log(`checking if king is attacked from ${tile.row + " " + tile.column}`);
+    if (tile) {
+      if (tile.row < 0 || tile.row > 7 || tile.column < 0 || tile.column > 7) return false;
 
-    if (scannedTile) {
-      if (scannedTile.row < 0 || scannedTile.row > 7 || scannedTile.column < 0 || scannedTile.column > 7) return false;
-
-      if (chessBoard[scannedTile.row][scannedTile.column][0] !== kingColor &&
-        chessBoard[scannedTile.row][scannedTile.column][0] !== "E"
+      if (chessBoard[tile.row][tile.column][0] !== kingColor &&
+        chessBoard[tile.row][tile.column][0] !== "E"
       ) {
 
-        if(checkMove(scannedTile, king, chessBoard, [null])){
+        if(checkMove(tile, king, chessBoard, [null])){
+          console.log("attacked from this tile");
           return true;
         }
       }
     }
-
+    console.log("not attacked");
     return false;  
   }
   
 
+
   const kingColor = chessBoard[king.row][king.column][0];
-  
+  console.log(`begin check for ${kingColor} king`);
 
   // ROWS AND COLLUMNS SCANS
 
   let target = {row: king.row, column: 0};
   let scannedTile = scanRow(king, target, chessBoard);
   if (!scannedTile) scannedTile = target;
-  if (isAttacked()) return true;
+  if (isAttackedFrom(scannedTile)) return true;
   
   target = {row:king.row, column: 7};
   scannedTile = scanRow(king, target, chessBoard);  
   if (!scannedTile) scannedTile = target;
-  if (isAttacked()) return true;
+  if (isAttackedFrom(scannedTile)) return true;
 
   target = {row: 0, column: king.column};
   scannedTile = scanColumn(king, target, chessBoard);
   if (!scannedTile) scannedTile = target;
-  if (isAttacked()) return true;  
+  if (isAttackedFrom(scannedTile)) return true;  
 
   target = {row: 7, column: king.column}
   scannedTile = scanColumn(king, target, chessBoard);
   if (!scannedTile) scannedTile = target;
-  if (isAttacked()) return true;
+  if (isAttackedFrom(scannedTile)) return true;
 
   // DIAGONAL SCANS, its probably sub optimal but will do for now
 
@@ -57,16 +59,16 @@ export function isChecked(king, chessBoard) {
     
     scannedTile = scanDiagonal(king, target, chessBoard);
     if (!scannedTile) scannedTile = target;
-    if(isAttacked()) return true; 
+    if(isAttackedFrom(scannedTile)) return true; 
 
     //Top left
     distanceUp >= king.column ?
-    target = {row: king.row + distanceUp, column: 0} :
+    target = {row: king.row + king.column, column: 0} :
     target = {row: 7, column: king.column - distanceUp} 
     
     scannedTile = scanDiagonal(king, target, chessBoard);
     if (!scannedTile) scannedTile = target;
-    if(isAttacked()) return true;
+    if(isAttackedFrom(scannedTile)) return true;
 
     //Top right
     distanceUp >= distanceRight ?
@@ -75,7 +77,7 @@ export function isChecked(king, chessBoard) {
     
     scannedTile = scanDiagonal(king, target, chessBoard);
     if (!scannedTile) scannedTile = target;
-    if(isAttacked()) return true;
+    if(isAttackedFrom(scannedTile)) return true;
 
     //Bottom right
     king.row >= distanceRight ?
@@ -84,33 +86,33 @@ export function isChecked(king, chessBoard) {
     
     scannedTile = scanDiagonal(king, target, chessBoard);
     if (!scannedTile) scannedTile = target;
-    if(isAttacked()) return true;
+    if(isAttackedFrom(scannedTile)) return true;
 
 
   // Knight scans:
   scannedTile = {row: king.row + 2, column: king.column + 1};
-  if(isAttacked()) return true;
+  if(isAttackedFrom(scannedTile)) return true;
   
   scannedTile.column = king.column - 1;
-  if(isAttacked()) return true;
+  if(isAttackedFrom(scannedTile)) return true;
   
   scannedTile.row = king.row - 2;
-  if(isAttacked()) return true;
+  if(isAttackedFrom(scannedTile)) return true;
   
   scannedTile.column = king.column + 1;
-  if(isAttacked()) return true;
+  if(isAttackedFrom(scannedTile)) return true;
   
   scannedTile = {row: king.row + 1, column: king.column - 2};
-  if(isAttacked()) return true;
+  if(isAttackedFrom(scannedTile)) return true;
 
   scannedTile.row = king.row - 1;
-  if(isAttacked()) return true;
+  if(isAttackedFrom(scannedTile)) return true;
   
   scannedTile.column = king.column + 2;
-  if(isAttacked()) return true;
+  if(isAttackedFrom(scannedTile)) return true;
   
   scannedTile.row = king.row + 1;
-  if(isAttacked()) return true;
+  if(isAttackedFrom(scannedTile)) return true;
  
   // console.log(`The ${chessBoard[king.row][king.column]} is safe`);
   return false;
