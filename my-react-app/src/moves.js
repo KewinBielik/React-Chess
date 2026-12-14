@@ -1,7 +1,7 @@
 export function isChecked(king, chessBoard) {
  
   function isAttackedFrom(tile) {
-    console.log(`checking if king is attacked from ${tile.row + " " + tile.column}`);
+    // console.log(`checking if king is attacked from ${tile.row + " " + tile.column}`);
     if (tile) {
       if (tile.row < 0 || tile.row > 7 || tile.column < 0 || tile.column > 7) return false;
 
@@ -10,12 +10,12 @@ export function isChecked(king, chessBoard) {
       ) {
 
         if(checkMove(tile, king, chessBoard, [null])){
-          console.log("attacked from this tile");
+          // console.log("attacked from this tile");
           return true;
         }
       }
     }
-    console.log("not attacked");
+    // console.log("not attacked");
     return false;  
   }
   
@@ -90,32 +90,20 @@ export function isChecked(king, chessBoard) {
 
 
   // Knight scans:
-  scannedTile = {row: king.row + 2, column: king.column + 1};
-  if(isAttackedFrom(scannedTile)) return true;
-  
-  scannedTile.column = king.column - 1;
-  if(isAttackedFrom(scannedTile)) return true;
-  
-  scannedTile.row = king.row - 2;
-  if(isAttackedFrom(scannedTile)) return true;
-  
-  scannedTile.column = king.column + 1;
-  if(isAttackedFrom(scannedTile)) return true;
-  
-  scannedTile = {row: king.row + 1, column: king.column - 2};
-  if(isAttackedFrom(scannedTile)) return true;
 
-  scannedTile.row = king.row - 1;
-  if(isAttackedFrom(scannedTile)) return true;
-  
-  scannedTile.column = king.column + 2;
-  if(isAttackedFrom(scannedTile)) return true;
-  
-  scannedTile.row = king.row + 1;
-  if(isAttackedFrom(scannedTile)) return true;
- 
-  // console.log(`The ${chessBoard[king.row][king.column]} is safe`);
-  return false;
+  const possibleKnights = [
+    {row: king.row + 2, column: king.column + 1},
+    {row: king.row + 2, column: king.column - 1},
+    {row: king.row - 2, column: king.column - 1},
+    {row: king.row - 2, column: king.column + 1},
+    {row: king.row + 1, column: king.column + 2},
+    {row: king.row + 1, column: king.column - 2},
+    {row: king.row - 1, column: king.column - 2},
+    {row: king.row - 1, column: king.column + 2}
+  ]
+
+  return possibleKnights.some((tile) => isAttackedFrom(tile));
+
 
 }
 
