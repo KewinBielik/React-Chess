@@ -40,6 +40,7 @@ function Piece({imageSrc, onDragStart}){
 
 function Promotion({promotePiece, promoteColor}) {
 
+
   return (
     <div className='promotion'>
     <img 
@@ -67,7 +68,6 @@ function Board(){
   
   const [chessBoard, setChessBoard] = useState(initialBoard);
   const [onMove, setOnMove] = useState("W");
-  const [promotion, setPromotion] = useState(null);
   
   const [blackKing, setBlackKing] = useState({row: 7, column: 4});
   const [whiteKing, setWhiteKing] = useState({row: 0, column: 4});
@@ -76,7 +76,7 @@ function Board(){
 
   function tryMove(origin, destination){
 
-    if (promotion){
+    if (onMove.length === 2){
       console.log("cant do moves while promoting");
       return;
     }
@@ -104,8 +104,8 @@ function Board(){
       const movingPiece = newBoard[destination.row][destination.column];
       if (movingPiece === "BP" && destination.row === 0 || 
         movingPiece ==="WP" && destination.row === 7) {
-        setPromotion(destination);
         newBoard[destination.row][destination.column] = "P";
+        setOnMove(onMove + "P");
       } else {
         toggleOnMove();
       }
@@ -138,7 +138,7 @@ function Board(){
   }
 
   function toggleOnMove(){
-    onMove === "W" ? setOnMove("B") : setOnMove("W");
+    onMove[0] === "W" ? setOnMove("B") : setOnMove("W");
   }
 
   function tileDrop(event, rowIndex, columnIndex) {
@@ -159,11 +159,10 @@ function Board(){
     event.dataTransfer.setData("origin", data);
   }
 
-  function promotePiece(promoteTo) {
+  function promotePiece(promoteTo, rowIndex, columnIndex) {
     let newBoard = chessBoard.map(row => [...row]);
-    newBoard[promotion.row][promotion.column] = promoteTo;
+    newBoard[rowIndex][columnIndex] = promoteTo;
     setChessBoard(newBoard);
-    setPromotion(null);
     toggleOnMove();
   }
 
@@ -190,8 +189,8 @@ function Board(){
         imageSrc={'/src/assets/Chess_' + tile + ".png"}>
         </Piece> : tile === "P" &&
         <Promotion
-        promotePiece={promotePiece}
-        promoteColor={onMove}
+        promotePiece={(promoteTo)=>{promotePiece(promoteTo, rowIndex, columnIndex)}}
+        promoteColor={onMove[0]}
         >
 
         </Promotion>
