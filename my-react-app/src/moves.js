@@ -131,13 +131,22 @@ export function isEnPassant(destination, lastMove) {
 
 export function movePiece(origin, destination, chessBoard, lastMove){
     // En Passant check
-    if (chessBoard[origin.row][origin.column][1] === "P")
-      {
+    const piece = chessBoard[origin.row][origin.column];
+    if (piece[1] === "P") {
         if (isEnPassant(destination, lastMove)) {
           chessBoard[lastMove.destination.row][lastMove.destination.column] = "E";
           console.log("EN PASSANT DETECTED");
         }
+    } else if (piece[1] === "K" && Math.abs(origin.column - destination.column) === 2) {
+      if (origin.column < destination.column) {
+        chessBoard[destination.row][7] = "E";
+        chessBoard[destination.row][5] = piece[0] + "R";
+      } else {
+        chessBoard[destination.row][0] = "E";
+        chessBoard[destination.row][3] = piece[0] + "R";
       }
+    }
+    
       
     // Move piece
     chessBoard[destination.row][destination.column] = chessBoard[origin.row][origin.column];
