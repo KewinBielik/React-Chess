@@ -294,32 +294,79 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
 
     function canKingMove() {
 
+      function canCastle() {
+
+        if (isChecked(origin, chessBoard)) {
+          console.log("cant castle while checked");
+          return false;
+        }
+
+        const anythingInPath = scanRow(origin, destination, chessBoard);
+        if (anythingInPath) { 
+          console.log("castle path is blocked");
+          return false;
+        }
+
+        let rook = {row: origin.row, column: 0};
+        let path = [origin, {row: origin.row, column: 3}];
+
+        if (destination.column > origin.column) {
+          rook = {row: origin.row, column: 7};
+          path = [origin, {row: origin.row, column: 5}];
+        }
+
+        if (haveMoved([origin, rook])) {
+          console.log("King or rook has moved already, queen side castle not possible");
+          return false;
+        }
+
+        if (pathNotSafe(path)) {
+          console.log("castle path not safe");
+          return false;
+        }
+
+        return true;
+      }
+
+      function haveMoved(pieces) {
+        return playedMoves.some((move) => { 
+          return pieces.some((piece)=>{
+            return (move.origin.row === piece.row && move.origin.column === piece.column ||
+            move.destination.row === piece.row && move.destination.column === piece.column)
+        })});
+      }
+
+      function pathNotSafe(path) {
+        
+        
+        const testBoard = chessBoard.map(row => [...row]);
+        const king = testBoard[path[0].row][path[0].column];
+        testBoard[path[0].row][path[0].column] = "E";
+
+        path.shift();
+
+        const pathIsAttacked = path.some(tile => {
+          testBoard[tile.row][tile.column] = king;
+          if (!isChecked(tile, testBoard)) {
+            testBoard[tile.row][tile.column] = "E";
+          } else {
+            return true;
+          }
+        })
+
+        return pathIsAttacked;
+
+      }
+
       const rowDiff = Math.abs(destination.row - origin.row);
       const columnDiff = Math.abs(destination.column - origin.column);
 
-      if (onMove === "W") {
-        if (origin.row === 0 && origin.column === 4) {
-          if (destination.row === 0 && destination.column === 2) {
-            console.log("White Queen side castle");
-            return true;
-          }
-          if (destination.row === 0 && destination.column === 6) {
-            console.log("White King side castle")
-            return true;
-          }
+      if (origin.column === 4 && columnDiff === 2 && rowDiff === 0 && 
+        (onMove === "W" && origin.row === 0) ||
+        (onMove === "B" && origin.row === 7)) {
+          return canCastle();
         }
-      } else {
-        if (origin.row === 7 && origin.column === 4) {
-          if (destination.row === 7 && destination.column === 2) {
-            console.log("Black Queen side castle");
-            return true;
-          }
-          if (destination.row === 7 && destination.column === 6) {
-            console.log("Black King side castle");
-            return true;
-          }
-        }
-      }
+
 
       if (rowDiff > 1 || columnDiff > 1) {
         console.log("King cant move so far");
