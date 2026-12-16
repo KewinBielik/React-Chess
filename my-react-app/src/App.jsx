@@ -77,7 +77,7 @@ function Promotion({promotePiece, promoteColor}) {
 
 function Board(){
   
-  const [chessBoard, setChessBoard] = useState(testingBoard);
+  const [chessBoard, setChessBoard] = useState(initialBoard);
   const [onMove, setOnMove] = useState("W");
   
   const [blackKing, setBlackKing] = useState({row: 7, column: 4});
