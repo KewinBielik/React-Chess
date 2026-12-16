@@ -173,7 +173,7 @@ export function isMated(king, chessBoard, playedMoves) {
 export function isEnPassant(destination, lastMove) {
     
     if (!lastMove){
-        console.log("First move of the game, no need to check en passant") 
+        // console.log("First move of the game, no need to check en passant") 
         return false;
     }
     
@@ -359,7 +359,7 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
           return true;
         }
       } else {
-        console.log("not a straight diagonal");
+        // console.log("not a straight diagonal");
         return false;
       }
     }
@@ -369,13 +369,13 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
       function canCastle() {
 
         if (isChecked(origin, chessBoard)) {
-          console.log("cant castle while checked");
+          // console.log("cant castle while checked");
           return false;
         }
 
         const anythingInPath = scanRow(origin, destination, chessBoard);
         if (anythingInPath) { 
-          console.log("castle path is blocked");
+          // console.log("castle path is blocked");
           return false;
         }
 
@@ -388,12 +388,12 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
         }
 
         if (haveMoved([origin, rook])) {
-          console.log("King or rook has moved already, queen side castle not possible");
+          // console.log("King or rook has moved already, queen side castle not possible");
           return false;
         }
 
         if (pathNotSafe(path)) {
-          console.log("castle path not safe");
+          // console.log("castle path not safe");
           return false;
         }
 
@@ -441,7 +441,7 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
 
 
       if (rowDiff > 1 || columnDiff > 1) {
-        console.log("King cant move so far");
+        // console.log("King cant move so far");
         return false
       } else {
         return canBishopMove() || canRookMove();
@@ -450,20 +450,17 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
     }
 
     function canKnightMove() {
-      console.log("A knight check:")
-      console.log(origin);
-      console.log(destination);
       const rowDiff = Math.abs(destination.row - origin.row);
       const columnDiff = Math.abs(destination.column - origin.column);
 
       if (rowDiff === 2 && columnDiff === 1) {
-        console.log("legal Knight move");
+        // console.log("legal Knight move");
         return true;
       } else if (rowDiff === 1 && columnDiff === 2) {
-        console.log("legal Knight move");
+        // console.log("legal Knight move");
         return true;
       } else {
-        console.log("illegal knight move");
+        // console.log("illegal knight move");
         return false;
       }
     }
@@ -473,7 +470,7 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
     }
 
     if (chessBoard[origin.row][origin.column] === "P") {
-      console.log("Promotion tile in checkMove");
+      // console.log("Promotion tile in checkMove");
       return false;
     }
 
