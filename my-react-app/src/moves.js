@@ -51,42 +51,42 @@ export function isChecked(king, chessBoard) {
   const distanceRight = 7 - king.column;
   const distanceUp = 7 - king.row;
 
-    //Bottom Left
-    const difference = Math.abs(king.row - king.column);
-    king.row >= king.column ? 
-    target = {row: difference, column: 0} : 
-    target = {row: 0, column: difference}
-    
-    scannedTile = scanDiagonal(king, target, chessBoard);
-    if (!scannedTile) scannedTile = target;
-    if(isAttackedFrom(scannedTile)) return true; 
+  //Bottom Left
+  const difference = Math.abs(king.row - king.column);
+  king.row >= king.column ? 
+  target = {row: difference, column: 0} : 
+  target = {row: 0, column: difference}
+  
+  scannedTile = scanDiagonal(king, target, chessBoard);
+  if (!scannedTile) scannedTile = target;
+  if(isAttackedFrom(scannedTile)) return true; 
 
-    //Top left
-    distanceUp >= king.column ?
-    target = {row: king.row + king.column, column: 0} :
-    target = {row: 7, column: king.column - distanceUp} 
-    
-    scannedTile = scanDiagonal(king, target, chessBoard);
-    if (!scannedTile) scannedTile = target;
-    if(isAttackedFrom(scannedTile)) return true;
+  //Top left
+  distanceUp >= king.column ?
+  target = {row: king.row + king.column, column: 0} :
+  target = {row: 7, column: king.column - distanceUp} 
+  
+  scannedTile = scanDiagonal(king, target, chessBoard);
+  if (!scannedTile) scannedTile = target;
+  if(isAttackedFrom(scannedTile)) return true;
 
-    //Top right
-    distanceUp >= distanceRight ?
-    target = {row: king.row + distanceRight, column: 7} :
-    target = {row: 7, column: king.column + distanceUp}
-    
-    scannedTile = scanDiagonal(king, target, chessBoard);
-    if (!scannedTile) scannedTile = target;
-    if(isAttackedFrom(scannedTile)) return true;
+  //Top right
+  distanceUp >= distanceRight ?
+  target = {row: king.row + distanceRight, column: 7} :
+  target = {row: 7, column: king.column + distanceUp}
+  
+  scannedTile = scanDiagonal(king, target, chessBoard);
+  if (!scannedTile) scannedTile = target;
+  if(isAttackedFrom(scannedTile)) return true;
 
-    //Bottom right
-    king.row >= distanceRight ?
-    target = {row: king.row - distanceRight, column: 7} :
-    target = {row: 0, column: king.column + king.row}
-    
-    scannedTile = scanDiagonal(king, target, chessBoard);
-    if (!scannedTile) scannedTile = target;
-    if(isAttackedFrom(scannedTile)) return true;
+  //Bottom right
+  king.row >= distanceRight ?
+  target = {row: king.row - distanceRight, column: 7} :
+  target = {row: 0, column: king.column + king.row}
+  
+  scannedTile = scanDiagonal(king, target, chessBoard);
+  if (!scannedTile) scannedTile = target;
+  if(isAttackedFrom(scannedTile)) return true;
 
 
   // Knight scans:
@@ -107,6 +107,70 @@ export function isChecked(king, chessBoard) {
 
 }
 
+export function isMated(king, chessBoard, playedMoves) {
+  
+  const kingMoves = [
+    {row: king.row + 1, column: king.column},
+    {row: king.row - 1, column: king.column},
+    {row: king.row, column: king.column + 1},
+    {row: king.row, column: king.column - 1},
+    {row: king.row + 1, column: king.column + 1},
+    {row: king.row + 1, column: king.column - 1},
+    {row: king.row - 1, column: king.column + 1},
+    {row: king.row - 1, column: king.column - 1},
+  ]
+
+  const kingCanMove = kingMoves.some(destination => {
+    const movePossible = checkMove(king, destination, chessBoard, []);
+    if (movePossible) {
+      let testBoard = chessBoard.map(row => [...row]);
+      testBoard[destination.row][destination.column] = testBoard[king.row][king.column];
+      testBoard[king.row][king.column] = "E";
+      if(!isChecked(destination, testBoard)) {
+        return true;
+      } else {
+      }
+    }
+  })
+
+  if (kingCanMove) {
+    return false;
+  }
+
+  const defendingColor = chessBoard[king.row][king.column][0];
+  const defendingPieces = [];
+  chessBoard.map((row, rowIndex) => {
+    row.map((tile, columnIndex) => {
+      if (tile[0] === defendingColor) {
+        defendingPieces.push({row: rowIndex, column: columnIndex});
+      }
+    })
+  });
+  const canCaptureOrBlock = defendingPieces.some(piece => {
+    return chessBoard.some((row, rowIndex) => {
+      return row.some((tile, columnIndex) => {
+        const destination = {row: rowIndex, column: columnIndex};
+        if (checkMove(piece, destination, chessBoard, playedMoves)) {
+          let testBoard = chessBoard.map(row => [...row]);
+          testBoard = movePiece(piece, destination, testBoard, playedMoves.at(-1));
+          if (!isChecked(king, testBoard)) {
+            console.log("THERE IS NO CHECK AFTER THIS MOVE!!!!");
+            return true;
+          } else {
+            console.log("King is still checked after this move:");
+            console.log(piece);
+            console.log(destination);
+          }
+        }
+      })  
+    })
+  });
+
+
+  
+  return !canCaptureOrBlock;
+
+}
 
 export function isEnPassant(destination, lastMove) {
     
@@ -137,7 +201,9 @@ export function movePiece(origin, destination, chessBoard, lastMove){
           chessBoard[lastMove.destination.row][lastMove.destination.column] = "E";
           console.log("EN PASSANT DETECTED");
         }
-    } else if (piece[1] === "K" && Math.abs(origin.column - destination.column) === 2) {
+    } 
+    // Castle check
+    else if (piece[1] === "K" && Math.abs(origin.column - destination.column) === 2) {
       if (origin.column < destination.column) {
         chessBoard[destination.row][7] = "E";
         chessBoard[destination.row][5] = piece[0] + "R";
@@ -221,7 +287,6 @@ function scanDiagonal(origin, destination, chessBoard) {
 
 export function checkMove(origin, destination, chessBoard, playedMoves){
     
-    const lastMove = playedMoves.at(-1);
 
     function canPawnMove(){
         
@@ -371,8 +436,8 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
       const columnDiff = Math.abs(destination.column - origin.column);
 
       if (origin.column === 4 && columnDiff === 2 && rowDiff === 0 && 
-        (onMove === "W" && origin.row === 0) ||
-        (onMove === "B" && origin.row === 7)) {
+        ((onMove === "W" && origin.row === 0) ||
+        (onMove === "B" && origin.row === 7))) {
           return canCastle();
         }
 
@@ -387,21 +452,29 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
     }
 
     function canKnightMove() {
-
+      console.log("A knight check:")
+      console.log(origin);
+      console.log(destination);
       const rowDiff = Math.abs(destination.row - origin.row);
       const columnDiff = Math.abs(destination.column - origin.column);
 
       if (rowDiff === 2 && columnDiff === 1) {
         console.log("legal Knight move");
+        return true;
       } else if (rowDiff === 1 && columnDiff === 2) {
         console.log("legal Knight move");
+        return true;
       } else {
         console.log("illegal knight move");
         return false;
       }
-      return true;
     }
 
+    if (destination.row > 7 || destination.row < 0 || destination.column > 7 || destination.column < 0) {
+      return false;
+    }
+
+    const lastMove = playedMoves.at(-1);
     const onMove = chessBoard[origin.row][origin.column][0];
 
     // Refuse moving the piece in the same place or capturing own pieces

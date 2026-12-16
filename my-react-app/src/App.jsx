@@ -112,9 +112,13 @@ function Board(){
 
 
       king = onMove === "W" ? blackKing : whiteKing;
-      const enemyCheck = moves.isChecked(king,newBoard) 
+      const enemyCheck = moves.isChecked(king, newBoard) 
       if (enemyCheck) {
-        // CHECKMATE CHECK
+        // CHECKMATE CHECK  
+        if (moves.isMated(king, newBoard, playedMoves.current)) {
+          console.log("THE KING IS MATED");
+          console.log(newBoard);
+        } 
         console.log("CHECK!");
       }
 
