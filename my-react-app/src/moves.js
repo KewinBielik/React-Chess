@@ -10,7 +10,8 @@ export function isChecked(king, chessBoard) {
       ) {
 
         if(checkMove(tile, king, chessBoard, [null])){
-          // console.log("attacked from this tile");
+          console.log("attacked from this tile:");
+          console.log(tile);
           return true;
         }
       }
@@ -141,7 +142,7 @@ export function isMated(king, chessBoard, playedMoves) {
   const defendingPieces = [];
   chessBoard.map((row, rowIndex) => {
     row.map((tile, columnIndex) => {
-      if (tile[0] === defendingColor) {
+      if (tile[0] === defendingColor && tile[1] !== "K") {
         defendingPieces.push({row: rowIndex, column: columnIndex});
       }
     })
@@ -157,9 +158,6 @@ export function isMated(king, chessBoard, playedMoves) {
             console.log("THERE IS NO CHECK AFTER THIS MOVE!!!!");
             return true;
           } else {
-            console.log("King is still checked after this move:");
-            console.log(piece);
-            console.log(destination);
           }
         }
       })  
@@ -474,6 +472,11 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
       return false;
     }
 
+    if (chessBoard[origin.row][origin.column] === "P") {
+      console.log("Promotion tile in checkMove");
+      return false;
+    }
+
     const lastMove = playedMoves.at(-1);
     const onMove = chessBoard[origin.row][origin.column][0];
 
@@ -501,5 +504,5 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
     } else if (piece[1]==="Q") {
       return canRookMove() || canBishopMove();
     }
-    return true;
+    return false;
   }

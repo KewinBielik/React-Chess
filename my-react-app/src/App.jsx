@@ -13,6 +13,17 @@ const initialBoard = [
   ["BR", "BN", "BB", "BQ", "BK", "BB", "BN", "BR"]
 ]
 
+const testingBoard = [
+  ["E", "E", "E", "E", "WK", "E", "E", "E"],
+  ["E", "E", "E", "E", "E", "WP", "WP", "WP",],
+  ["E", "BP", "E", "E", "E", "E", "E", "E",],
+  ["E", "E", "E", "E", "E", "E", "E", "E",],
+  ["E", "E", "E", "E", "E", "E", "E", "E",],
+  ["E", "E", "E", "E", "E", "E", "E", "E",],
+  ["BP", "BP", "BP", "BP", "BP", "BP", "BP", "BP"],
+  ["BR", "BN", "BB", "BQ", "BK", "BB", "BN", "BR"]
+]
+
 function Tile({ tileDrop, isBlack, piece}){
      
 
@@ -66,7 +77,7 @@ function Promotion({promotePiece, promoteColor}) {
 
 function Board(){
   
-  const [chessBoard, setChessBoard] = useState(initialBoard);
+  const [chessBoard, setChessBoard] = useState(testingBoard);
   const [onMove, setOnMove] = useState("W");
   
   const [blackKing, setBlackKing] = useState({row: 7, column: 4});
@@ -111,16 +122,7 @@ function Board(){
       }
 
 
-      king = onMove === "W" ? blackKing : whiteKing;
-      const enemyCheck = moves.isChecked(king, newBoard) 
-      if (enemyCheck) {
-        // CHECKMATE CHECK  
-        if (moves.isMated(king, newBoard, playedMoves.current)) {
-          console.log("THE KING IS MATED");
-          console.log(newBoard);
-        } 
-        console.log("CHECK!");
-      }
+      mateCheck(newBoard);
 
 
       lastMove = {
@@ -139,6 +141,30 @@ function Board(){
         }
         setChessBoard(newBoard);
     }
+  }
+
+  function promotePiece(promoteTo, rowIndex, columnIndex) {
+    let newBoard = chessBoard.map(row => [...row]);
+    newBoard[rowIndex][columnIndex] = promoteTo;
+
+    mateCheck(newBoard);
+
+    setChessBoard(newBoard);
+    toggleOnMove();
+  }
+
+  function mateCheck(board) {
+
+    const king = onMove[0] === "W" ? blackKing : whiteKing; 
+      if (moves.isChecked(king, board)) {
+        // CHECKMATE CHECK  
+        if (moves.isMated(king, board, playedMoves.current)) {
+          console.log("THE KING IS MATED");
+          console.log(board);
+        } else {
+          console.log("CHECK!");
+        }
+      }
   }
 
   function toggleOnMove(){
@@ -163,17 +189,10 @@ function Board(){
     event.dataTransfer.setData("origin", data);
   }
 
-  function promotePiece(promoteTo, rowIndex, columnIndex) {
-    let newBoard = chessBoard.map(row => [...row]);
-    newBoard[rowIndex][columnIndex] = promoteTo;
-    setChessBoard(newBoard);
-    toggleOnMove();
-  }
-
   const domBoard = 
   (
   <>
-  {onMove==="W" ? 
+  {onMove[0]==="W" ? 
   <h1 style={{color:'white'}}>On move: White</h1> :
   <h1>On move: Black</h1>}
   <div className='board'>
