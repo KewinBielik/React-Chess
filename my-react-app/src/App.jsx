@@ -55,19 +55,19 @@ function Promotion({promotePiece, promoteColor}) {
   return (
     <div className='promotion'>
     <img 
-    src={'/src/assets/Chess_' + promoteColor + 'Q.png'}
+    src={import.meta.env.BASE_URL + 'Chess_' + promoteColor + 'Q.png'}
     onClick={()=>{promotePiece(promoteColor + "Q")}}
     />
     <img 
-    src={'/src/assets/Chess_' + promoteColor + 'R.png'}
+    src={import.meta.env.BASE_URL + 'Chess_' + promoteColor + 'R.png'}
     onClick={()=>{promotePiece(promoteColor + "R")}}
     />
     <img 
-    src={'/src/assets/Chess_' + promoteColor + 'B.png'}
+    src={import.meta.env.BASE_URL + 'Chess_' + promoteColor + 'B.png'}
     onClick={()=>{promotePiece(promoteColor + "B")}}
     />
     <img 
-    src={'/src/assets/Chess_' + promoteColor + 'N.png'}
+    src={import.meta.env.BASE_URL + 'Chess_' + promoteColor + 'N.png'}
     onClick={()=>{promotePiece(promoteColor + "N")}}
     />
     </div>
@@ -160,7 +160,6 @@ function Board(){
         // CHECKMATE CHECK  
         if (moves.isMated(king, board, playedMoves.current)) {
           console.log("THE KING IS MATED");
-          console.log(board);
         } else {
           console.log("CHECK!");
         }
@@ -209,7 +208,7 @@ function Board(){
         tile !== "P" ?
         <Piece 
         onDragStart={(e)=>{pieceDragStart(e, rowIndex, columnIndex)}}
-        imageSrc={'/src/assets/Chess_' + tile + ".png"}>
+        imageSrc={import.meta.env.BASE_URL + 'Chess_' + tile + '.png'}>
         </Piece> : tile === "P" &&
         <Promotion
         promotePiece={(promoteTo)=>{promotePiece(promoteTo, rowIndex, columnIndex)}}
