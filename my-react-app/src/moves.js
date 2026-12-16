@@ -10,8 +10,8 @@ export function isChecked(king, chessBoard) {
       ) {
 
         if(checkMove(tile, king, chessBoard, [null])){
-          console.log("attacked from this tile:");
-          console.log(tile);
+          // console.log("attacked from this tile:");
+          // console.log(tile);
           return true;
         }
       }
@@ -23,7 +23,7 @@ export function isChecked(king, chessBoard) {
 
 
   const kingColor = chessBoard[king.row][king.column][0];
-  console.log(`begin check for ${kingColor} king`);
+  // console.log(`begin check for ${kingColor} king`);
 
   // ROWS AND COLLUMNS SCANS
 
@@ -155,7 +155,7 @@ export function isMated(king, chessBoard, playedMoves) {
           let testBoard = chessBoard.map(row => [...row]);
           testBoard = movePiece(piece, destination, testBoard, playedMoves.at(-1));
           if (!isChecked(king, testBoard)) {
-            console.log("THERE IS NO CHECK AFTER THIS MOVE!!!!");
+            // console.log("THERE IS NO CHECK AFTER THIS MOVE!!!!");
             return true;
           } else {
           }
@@ -482,10 +482,10 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
 
     // Refuse moving the piece in the same place or capturing own pieces
     if (origin.row === destination.row && origin.column === destination.column){
-      console.log("moving in place, not legal");
+      // console.log("moving in place, not legal");
       return false;
     } else if (onMove === chessBoard[destination.row][destination.column][0]) {
-      console.log("cant capture own pieces");
+      // console.log("cant capture own pieces");
       return false;
     } 
     
