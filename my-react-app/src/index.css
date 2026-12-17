@@ -75,6 +75,7 @@ h1 {
 .winner-pop {
   position: fixed;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   right: 85vw;
@@ -87,4 +88,10 @@ h1 {
 
   font-size: 2rem;
   text-align: center;
+}
+
+.winner-pop button {
+  margin-top: 1rem;
+  padding: 0.5rem;
+  font-size: 1rem;
 }

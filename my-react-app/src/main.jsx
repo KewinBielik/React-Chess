@@ -5,9 +5,8 @@ import Board from './App.jsx'
 
 
 
-
 createRoot(document.getElementById('root')).render(
   <StrictMode>    
-    <Board />
+    <Board></Board>
   </StrictMode>,
 )
