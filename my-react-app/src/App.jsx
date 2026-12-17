@@ -74,6 +74,31 @@ function Promotion({promotePiece, promoteColor}) {
   )
 }
 
+function Timer({stop, initialTime}) {
+  const [time, setTime] = useState(initialTime);
+  
+
+  const formatTime = (s) => {
+    const mm = String(Math.floor(s / 60)).padStart(2, '0');
+    const ss = String(s % 60).padStart(2, '0');
+    return `${mm}:${ss}`;
+  };
+
+  useEffect(() => {
+    if (stop) return
+    const id = setInterval(() => {
+      setTime(time - 1);
+    }, 1000)
+    return () => clearInterval(id);
+  }, [time, stop])
+  
+  return (
+    <>
+    {formatTime(time)}
+    </>
+  )
+}
+
 
 function Board(){
   
@@ -84,6 +109,8 @@ function Board(){
   const [whiteKing, setWhiteKing] = useState({row: 0, column: 4});
 
   const playedMoves = useRef([]); 
+
+  const timeForEachPlayer = 600;
 
   function tryMove(origin, destination){
 
@@ -188,12 +215,17 @@ function Board(){
     event.dataTransfer.setData("origin", data);
   }
 
+
+
   const domBoard = 
   (
   <>
-  {onMove[0]==="W" ? 
-  <h1 style={{color:'white'}}>On move: White</h1> :
-  <h1>On move: Black</h1>}
+  <div className='game'>
+  <div className='timer'>
+  <Timer 
+  stop={onMove[0] === "W"}
+  initialTime={timeForEachPlayer}
+  /> </div>
   <div className='board'>
     {chessBoard.map((row, rowIndex) => 
     <div 
@@ -222,6 +254,12 @@ function Board(){
       )}
     </div>
     )}
+  </div>
+  <div className='timer white'>
+  <Timer
+  stop={onMove[0] === "B" || playedMoves.current.length === 0}
+  initialTime={timeForEachPlayer}
+  /></div>
   </div>
   </>)
   

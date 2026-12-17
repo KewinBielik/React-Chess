@@ -1,3 +1,15 @@
+body {
+  background-color: darkslategray;
+}
+
+.game {
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  max-width: fit-content;
+  margin: 0 auto;
+}
+
 h1 {
   text-align: center;
   background-color: grey;
@@ -9,8 +21,8 @@ h1 {
   display: flex;
   flex-direction: column-reverse;
   border: 4px solid black;
-  margin: 2rem auto;
-  max-width: fit-content;
+  margin: 1rem auto;
+  /* max-width: fit-content; */
 }
 
 .row {
@@ -32,18 +44,30 @@ h1 {
 .tile.black {
   background-color: #6a994e;
 }
-
-.piece {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-}
-
-.piece img {
-  width: 80 px;
+  
+.tile img {
+  width: 80px;
+  -webkit-user-select: none;   /* Chrome/Safari */
+  -moz-user-select: none;      /* Firefox */
+  -ms-user-select: none;       /* IE 10+ */
+  user-select: none;      
 }
 
 .promotion {
   position: fixed;
   background-color: gray;
+}
+
+.timer {
+  width: 100px;
+  /* margin: 0 7.6rem 0 auto; */
+  background-color: black;
+  text-align: center;
+  font-size: 2rem;
+  color: white;
+}
+
+.timer.white {
+  background-color: white;
+  color: black;
 }
