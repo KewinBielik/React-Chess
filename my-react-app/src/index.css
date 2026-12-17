@@ -44,7 +44,7 @@ h1 {
 .tile.black {
   background-color: #6a994e;
 }
-  
+
 .tile img {
   width: 80px;
   -webkit-user-select: none;   /* Chrome/Safari */
@@ -70,4 +70,21 @@ h1 {
 .timer.white {
   background-color: white;
   color: black;
+}
+
+.winner-pop {
+  position: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  right: 85vw;
+  bottom: 50vh;
+  transform: translate(50%, 50%);
+  width: 400px;
+  height: 200px;
+  border: 4px solid black;
+  background-color: white;
+
+  font-size: 2rem;
+  text-align: center;
 }

@@ -7,14 +7,17 @@ The goal is to create a fully functional and playable chess game using React. On
 ## The progress so far:
 - [X] Shows a chessboard.
 - [X] Puts down the starting pieces.
-- [X] Allows to drag and drop the pieces everywhere.
-- [X] Keeps track on who's turn it is and blocks the pieces of other color.
+- [X] Allows to drag and drop the pieces.
+- [X] Keeps track on who's turn it is and blocks the other player from moving.
 - [X] First few simple move rules - just the pawns.
 - [x] Allows only legal moves for each piece (pawns can't go back, knight moves in L shape, etc.).
+- [x] Allows pawns to do the En Passant
 - [x] Allows pawns to promote.
+- [x] Allows kings to castle
 - [x] Considers Checks.
 - [x] Considers Checkmate <-- Playable game at this point!
-- [ ] Runs two clocks, each for one player.
+- [x] Runs two clocks, each for one player.
+- [x] Calls out the winner.
 - [ ] Shows which pieces have been taken.
 - [ ] Has the option to highlight tiles.
 - [ ] An option to flip the board.

@@ -74,7 +74,7 @@ function Promotion({promotePiece, promoteColor}) {
   )
 }
 
-function Timer({stop, initialTime}) {
+function Timer({count, initialTime, runOutOfTime}) {
   const [time, setTime] = useState(initialTime);
   
 
@@ -85,12 +85,17 @@ function Timer({stop, initialTime}) {
   };
 
   useEffect(() => {
-    if (stop) return
+    if (!count) return
+
+    if (time <= 0) {
+      runOutOfTime();
+    }
+
     const id = setInterval(() => {
       setTime(time - 1);
     }, 1000)
     return () => clearInterval(id);
-  }, [time, stop])
+  }, [time, count])
   
   return (
     <>
@@ -104,13 +109,14 @@ function Board(){
   
   const [chessBoard, setChessBoard] = useState(initialBoard);
   const [onMove, setOnMove] = useState("W");
-  
+  const [winner, setWinner] = useState(null);
+
   const [blackKing, setBlackKing] = useState({row: 7, column: 4});
   const [whiteKing, setWhiteKing] = useState({row: 0, column: 4});
 
   const playedMoves = useRef([]); 
 
-  const timeForEachPlayer = 600;
+  const timeForEachPlayer = 5;
 
   function tryMove(origin, destination){
 
@@ -187,6 +193,9 @@ function Board(){
         // CHECKMATE CHECK  
         if (moves.isMated(king, board, playedMoves.current)) {
           console.log("THE KING IS MATED");
+          const winnerFullName = onMove === "W" ? "White" : "Black";
+          setWinner(winnerFullName);
+          setOnMove("PAUSE");
         } else {
           console.log("CHECK!");
         }
@@ -220,11 +229,23 @@ function Board(){
   const domBoard = 
   (
   <>
+
+  {winner && 
+    <div className='winner-pop'>
+      {winner + " has won by:"}
+      <br></br>
+      {onMove === "Time" ? "Oponent run out of time" : "Mate"}
+    </div>}
+
   <div className='game'>
   <div className='timer'>
   <Timer 
-  stop={onMove[0] === "W"}
+  count={onMove[0] === "B"}
   initialTime={timeForEachPlayer}
+  runOutOfTime={()=>{
+    setWinner("White")
+    setOnMove("Time");
+  }}
   /> </div>
   <div className='board'>
     {chessBoard.map((row, rowIndex) => 
@@ -257,8 +278,12 @@ function Board(){
   </div>
   <div className='timer white'>
   <Timer
-  stop={onMove[0] === "B" || playedMoves.current.length === 0}
+  count={onMove[0] === "W" && playedMoves.current.length !== 0}
   initialTime={timeForEachPlayer}
+  runOutOfTime={()=>{
+    setWinner("Black")
+    setOnMove("Time");
+  }}
   /></div>
   </div>
   </>)
