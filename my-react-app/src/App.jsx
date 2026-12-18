@@ -134,7 +134,7 @@ function Board(){
 
   function tryMove(origin, destination){
 
-    if (isPromoting === true){
+    if (isPromoting){
       console.log("cant do moves while promoting");
       return;
     }
@@ -200,8 +200,7 @@ function Board(){
         if (moves.isMated(king, board, playedMoves.current)) {
           console.log("THE KING IS MATED");
           const winnerColor = onMove === "W" ? "White" : "Black";
-          setWinner({color: winnerColor, rason: "Mate"});
-          setOnMove("PAUSE");
+          setWinner({color: winnerColor, reason: "Mate"});
         } else {
           console.log("CHECK!");
         }
@@ -256,7 +255,7 @@ function Board(){
   <div className='game'>
   <div className='timer'>
   <Timer 
-  count={onMove === "B"}
+  count={onMove === "B" && !winner}
   time={blackTime}
   setTime={setBlackTime}
   runOutOfTime={()=>{setWinner({color: "White", reason: "Time"})}}
@@ -291,7 +290,7 @@ function Board(){
   </div>
   <div className='timer white'>
   <Timer
-  count={onMove === "W" && playedMoves.current.length !== 0}
+  count={onMove === "W" && playedMoves.current.length !== 0 && !winner}
   time={whiteTime}
   setTime={setWhiteTime}
   runOutOfTime={()=>{setWinner({color: "Black", reason: "Time"})}}
