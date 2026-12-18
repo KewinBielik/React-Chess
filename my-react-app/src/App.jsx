@@ -105,24 +105,36 @@ function Timer({count, time, setTime, runOutOfTime}) {
 
 
 function Board(){
+
   const timeForEachPlayer = 600;
   
   const [chessBoard, setChessBoard] = useState(initialBoard);
   const [onMove, setOnMove] = useState("W");
   const [winner, setWinner] = useState(null);
-
-  const [blackKing, setBlackKing] = useState({row: 7, column: 4});
-  const [whiteKing, setWhiteKing] = useState({row: 0, column: 4});
   
   const [blackTime, setBlackTime] = useState(timeForEachPlayer);
   const [whiteTime, setWhiteTime] = useState(timeForEachPlayer);
+  
+  const playedMoves = useRef([]);
+   
+  const blackKingRow = chessBoard.findIndex(row => row.includes("BK"));
+  const blackKing = {row: blackKingRow, column: chessBoard[blackKingRow].indexOf("BK")};
 
-  const playedMoves = useRef([]); 
+  const whiteKingRow = chessBoard.findIndex(row => row.includes("WK"));
+  const whiteKing = {row: whiteKingRow, column: chessBoard[whiteKingRow].indexOf("WK")};
+
+  const isPromoting = 
+    chessBoard[0].some((tile) => {
+    if (tile === "P") return true;
+   }) ||
+   chessBoard[7].some((tile) => {
+    if (tile === "P") return true; 
+   });
 
 
   function tryMove(origin, destination){
 
-    if (onMove.length === 2){
+    if (isPromoting === true){
       console.log("cant do moves while promoting");
       return;
     }
@@ -151,7 +163,6 @@ function Board(){
       if (movingPiece === "BP" && destination.row === 0 || 
         movingPiece ==="WP" && destination.row === 7) {
         newBoard[destination.row][destination.column] = "P";
-        setOnMove(onMove + "P");
       } else {
         toggleOnMove();
       }
@@ -166,14 +177,7 @@ function Board(){
         piece: newBoard[destination.row][destination.column]}
         playedMoves.current.push(lastMove);
         
-        if (lastMove.piece[1] === "K") {
-          const newKing = {row: lastMove.destination.row, column: lastMove.destination.column};
-          if (onMove === "B") {
-            setBlackKing(newKing) 
-          } else {
-            setWhiteKing(newKing)
-          } 
-        }
+        
         setChessBoard(newBoard);
     }
   }
@@ -190,13 +194,13 @@ function Board(){
 
   function mateCheck(board) {
 
-    const king = onMove[0] === "W" ? blackKing : whiteKing; 
+    const king = onMove === "W" ? blackKing : whiteKing; 
       if (moves.isChecked(king, board)) {
         // CHECKMATE CHECK  
         if (moves.isMated(king, board, playedMoves.current)) {
           console.log("THE KING IS MATED");
-          const winnerFullName = onMove === "W" ? "White" : "Black";
-          setWinner(winnerFullName);
+          const winnerColor = onMove === "W" ? "White" : "Black";
+          setWinner({color: winnerColor, rason: "Mate"});
           setOnMove("PAUSE");
         } else {
           console.log("CHECK!");
@@ -205,15 +209,13 @@ function Board(){
   }
 
   function toggleOnMove(){
-    onMove[0] === "W" ? setOnMove("B") : setOnMove("W");
+    onMove === "W" ? setOnMove("B") : setOnMove("W");
   }
 
   function resetBoard() {
     setChessBoard(initialBoard);
     setOnMove("W");
     setWinner(null);
-    setBlackKing({row: 7, column: 4});
-    setWhiteKing({row: 0, column: 4});
     playedMoves.current = []; 
     setWhiteTime(timeForEachPlayer);
     setBlackTime(timeForEachPlayer);
@@ -245,22 +247,19 @@ function Board(){
 
   {winner && 
     <div className='winner-pop'>
-      {winner + " has won by:"}
+      {winner.color + " has won by:"}
       <br></br>
-      {onMove === "Time" ? "Oponent run out of time" : "Mate"}
+      {winner.reason === "Time" ? "Oponent run out of time" : "Mate"}
       <button onClick={resetBoard}>Play again</button>
     </div>}
 
   <div className='game'>
   <div className='timer'>
   <Timer 
-  count={onMove[0] === "B"}
+  count={onMove === "B"}
   time={blackTime}
   setTime={setBlackTime}
-  runOutOfTime={()=>{
-    setWinner("White")
-    setOnMove("Time");
-  }}
+  runOutOfTime={()=>{setWinner({color: "White", reason: "Time"})}}
   /> </div>
   <div className='board'>
     {chessBoard.map((row, rowIndex) => 
@@ -272,15 +271,14 @@ function Board(){
       key={columnIndex}
       tileDrop={(e)=>{tileDrop(e, rowIndex, columnIndex)}}
       isBlack={(rowIndex + columnIndex)%2===0}
-      piece={tile !== "E" && 
-        tile !== "P" ?
+      piece={tile.length === 2 ?
         <Piece 
         onDragStart={(e)=>{pieceDragStart(e, rowIndex, columnIndex)}}
         imageSrc={import.meta.env.BASE_URL + 'Chess_' + tile + '.png'}>
         </Piece> : tile === "P" &&
         <Promotion
         promotePiece={(promoteTo)=>{promotePiece(promoteTo, rowIndex, columnIndex)}}
-        promoteColor={onMove[0]}
+        promoteColor={onMove}
         >
 
         </Promotion>
@@ -293,13 +291,10 @@ function Board(){
   </div>
   <div className='timer white'>
   <Timer
-  count={onMove[0] === "W" && playedMoves.current.length !== 0}
+  count={onMove === "W" && playedMoves.current.length !== 0}
   time={whiteTime}
   setTime={setWhiteTime}
-  runOutOfTime={()=>{
-    setWinner("Black")
-    setOnMove("Time");
-  }}
+  runOutOfTime={()=>{setWinner({color: "Black", reason: "Time"})}}
   /></div>
   </div>
   </>)
