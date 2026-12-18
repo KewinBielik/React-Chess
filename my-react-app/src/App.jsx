@@ -74,7 +74,7 @@ function Promotion({promotePiece, promoteColor}) {
   )
 }
 
-function Timer({count, time, setTime, runOutOfTime}) {
+function Timer({count, time, setTime}) {
   
 
   const formatTime = (s) => {
@@ -86,15 +86,11 @@ function Timer({count, time, setTime, runOutOfTime}) {
   useEffect(() => {
     if (!count) return
 
-    if (time <= 0) {
-      runOutOfTime();
-    }
-
     const id = setInterval(() => {
-      setTime(time - 1);
+      setTime((current) => current - 1);
     }, 1000)
     return () => clearInterval(id);
-  }, [time, count])
+  }, [count])
   
   return (
     <>
@@ -111,17 +107,13 @@ function Board(){
   const [chessBoard, setChessBoard] = useState(initialBoard);
   const [onMove, setOnMove] = useState("W");
   const [winner, setWinner] = useState(null);
+  const playedMoves = useRef([]);
   
   const [blackTime, setBlackTime] = useState(timeForEachPlayer);
   const [whiteTime, setWhiteTime] = useState(timeForEachPlayer);
   
-  const playedMoves = useRef([]);
-   
-  const blackKingRow = chessBoard.findIndex(row => row.includes("BK"));
-  const blackKing = {row: blackKingRow, column: chessBoard[blackKingRow].indexOf("BK")};
-
-  const whiteKingRow = chessBoard.findIndex(row => row.includes("WK"));
-  const whiteKing = {row: whiteKingRow, column: chessBoard[whiteKingRow].indexOf("WK")};
+  if (blackTime <= 0 && !winner ) setWinner({color: "White", reason: "Time"});
+  if (whiteTime <= 0 && !winner) setWinner({color: "Black", reason: "Time"}); 
 
   const isPromoting = 
     chessBoard[0].some((tile) => {
@@ -130,6 +122,7 @@ function Board(){
    chessBoard[7].some((tile) => {
     if (tile === "P") return true; 
    });
+
 
 
   function tryMove(origin, destination){
@@ -147,10 +140,7 @@ function Board(){
       newBoard = moves.movePiece(origin, destination, newBoard, lastMove);
 
       // Check for Checks!
-      let king = onMove === "W" ? whiteKing : blackKing;
-      if (newBoard[king.row][king.column][0] !== onMove) {
-        king = destination;
-      }
+      const king = moves.findKing(onMove, newBoard);
       const selfCheck = moves.isChecked(king, newBoard);
 
       if (selfCheck) {
@@ -160,8 +150,8 @@ function Board(){
 
       // PROMOTION?
       const movingPiece = newBoard[destination.row][destination.column];
-      if (movingPiece === "BP" && destination.row === 0 || 
-        movingPiece ==="WP" && destination.row === 7) {
+      if ((movingPiece === "BP" && destination.row === 0) || 
+        (movingPiece ==="WP" && destination.row === 7)) {
         newBoard[destination.row][destination.column] = "P";
       } else {
         toggleOnMove();
@@ -194,7 +184,7 @@ function Board(){
 
   function mateCheck(board) {
 
-    const king = onMove === "W" ? blackKing : whiteKing; 
+    const king = moves.findKing(onMove === "W" ? "B" : "W", board); 
       if (moves.isChecked(king, board)) {
         // CHECKMATE CHECK  
         if (moves.isMated(king, board, playedMoves.current)) {
@@ -230,7 +220,7 @@ function Board(){
       const destination = {row: rowIndex, column: columnIndex};
       tryMove(origin, destination);
     } else {
-      console.log(onMove==="W" ? "White" : "Black" + " is on move");
+      console.log((onMove==="W" ? "White" : "Black") + " is on move");
     }
   }
 
@@ -258,7 +248,6 @@ function Board(){
   count={onMove === "B" && !winner}
   time={blackTime}
   setTime={setBlackTime}
-  runOutOfTime={()=>{setWinner({color: "White", reason: "Time"})}}
   /> </div>
   <div className='board'>
     {chessBoard.map((row, rowIndex) => 
@@ -293,7 +282,6 @@ function Board(){
   count={onMove === "W" && playedMoves.current.length !== 0 && !winner}
   time={whiteTime}
   setTime={setWhiteTime}
-  runOutOfTime={()=>{setWinner({color: "Black", reason: "Time"})}}
   /></div>
   </div>
   </>)

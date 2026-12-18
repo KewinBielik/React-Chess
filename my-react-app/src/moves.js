@@ -110,7 +110,7 @@ export function isChecked(king, chessBoard) {
 
 export function isMated(king, chessBoard, playedMoves) {
   
-  const kingMoves = [
+  const possibleKingMoves = [
     {row: king.row + 1, column: king.column},
     {row: king.row - 1, column: king.column},
     {row: king.row, column: king.column + 1},
@@ -121,7 +121,7 @@ export function isMated(king, chessBoard, playedMoves) {
     {row: king.row - 1, column: king.column - 1},
   ]
 
-  const kingCanMove = kingMoves.some(destination => {
+  const kingCanMove = possibleKingMoves.some(destination => {
     const movePossible = checkMove(king, destination, chessBoard, []);
     if (movePossible) {
       let testBoard = chessBoard.map(row => [...row]);
@@ -168,6 +168,11 @@ export function isMated(king, chessBoard, playedMoves) {
   
   return !canCaptureOrBlock;
 
+}
+
+export function findKing(color, board) {
+  const kingRow = board.findIndex(row => row.includes(color + "K"));
+  return {row: kingRow, column: board[kingRow].indexOf(color + "K")};
 }
 
 export function isEnPassant(destination, lastMove) {
@@ -415,7 +420,7 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
         const king = testBoard[path[0].row][path[0].column];
         testBoard[path[0].row][path[0].column] = "E";
 
-        path.shift();
+        path = path.slice(1);
 
         const pathIsAttacked = path.some(tile => {
           testBoard[tile.row][tile.column] = king;
