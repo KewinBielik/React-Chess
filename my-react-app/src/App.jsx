@@ -123,6 +123,9 @@ function Board(){
     if (tile === "P") return true; 
    });
 
+  function oppositeColor(color) {
+    return color === "W" ? "B" : "W";
+  }
 
 
   function tryMove(origin, destination){
@@ -155,10 +158,10 @@ function Board(){
         newBoard[destination.row][destination.column] = "P";
       } else {
         toggleOnMove();
+        mateCheck(newBoard);
       }
 
 
-      mateCheck(newBoard);
 
 
       lastMove = {
@@ -184,9 +187,8 @@ function Board(){
 
   function mateCheck(board) {
 
-    const king = moves.findKing(onMove === "W" ? "B" : "W", board); 
+    const king = moves.findKing(oppositeColor(onMove), board); 
       if (moves.isChecked(king, board)) {
-        // CHECKMATE CHECK  
         if (moves.isMated(king, board, playedMoves.current)) {
           console.log("THE KING IS MATED");
           const winnerColor = onMove === "W" ? "White" : "Black";
@@ -198,7 +200,7 @@ function Board(){
   }
 
   function toggleOnMove(){
-    onMove === "W" ? setOnMove("B") : setOnMove("W");
+    setOnMove(oppositeColor(onMove));
   }
 
   function resetBoard() {

@@ -10,13 +10,6 @@ body {
   margin: 0 auto;
 }
 
-h1 {
-  text-align: center;
-  background-color: grey;
-  margin: auto;
-  max-width: 800px;
-}
-
 .board {
   display: flex;
   flex-direction: column-reverse;
@@ -65,7 +58,7 @@ h1 {
   text-align: center;
   font-size: 2rem;
   color: white;
-}
+} 
 
 .timer.white {
   background-color: white;

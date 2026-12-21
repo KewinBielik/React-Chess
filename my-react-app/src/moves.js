@@ -470,6 +470,7 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
       }
     }
 
+    // Out of map move
     if (destination.row > 7 || destination.row < 0 || destination.column > 7 || destination.column < 0) {
       return false;
     }
