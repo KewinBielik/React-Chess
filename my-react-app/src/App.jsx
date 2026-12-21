@@ -100,7 +100,7 @@ function Timer({count, time, setTime}) {
 }
 
 
-function Board(){
+function App(){
 
   const timeForEachPlayer = 600;
   
@@ -111,6 +111,8 @@ function Board(){
   
   const [blackTime, setBlackTime] = useState(timeForEachPlayer);
   const [whiteTime, setWhiteTime] = useState(timeForEachPlayer);
+
+  const [boardIsFlipped, setBoardIsFlipped] = useState(false);
   
   if (blackTime <= 0 && !winner ) setWinner({color: "White", reason: "Time"});
   if (whiteTime <= 0 && !winner) setWinner({color: "Black", reason: "Time"}); 
@@ -234,63 +236,67 @@ function Board(){
 
   const domBoard = 
   (
-  <>
-
-  {winner && 
-    <div className='winner-pop'>
-      {winner.color + " has won by:"}
-      <br></br>
-      {winner.reason === "Time" ? "Oponent run out of time" : "Mate"}
-      <button onClick={resetBoard}>Play again</button>
-    </div>}
-
   <div className='game'>
-  <div className='timer'>
-  <Timer 
-  count={onMove === "B" && !winner}
-  time={blackTime}
-  setTime={setBlackTime}
-  /> </div>
-  <div className='board'>
-    {chessBoard.map((row, rowIndex) => 
-    <div 
-    key={rowIndex}
-    className='row'>
-      {row.map((tile, columnIndex) => 
-      <Tile 
-      key={columnIndex}
-      tileDrop={(e)=>{tileDrop(e, rowIndex, columnIndex)}}
-      isBlack={(rowIndex + columnIndex)%2===0}
-      piece={tile.length === 2 ?
-        <Piece 
-        onDragStart={(e)=>{pieceDragStart(e, rowIndex, columnIndex)}}
-        imageSrc={import.meta.env.BASE_URL + 'Chess_' + tile + '.png'}>
-        </Piece> : tile === "P" &&
-        <Promotion
-        promotePiece={(promoteTo)=>{promotePiece(promoteTo, rowIndex, columnIndex)}}
-        promoteColor={onMove}
-        >
-
-        </Promotion>
-        }
-        >
-      </Tile>
-      )}
+    <div className='left-panel'>
+    <button className='flip-btn' onClick={() => {setBoardIsFlipped(!boardIsFlipped)}}>Flip Board</button>
+    {winner && 
+      <div className='winner-pop'>
+        {winner.color + " has won by:"}
+        <br></br>
+        {winner.reason === "Time" ? "Oponent run out of time" : "Mate"}
+        <button onClick={resetBoard}>Play again</button>
+      </div>}
     </div>
-    )}
-  </div>
-  <div className='timer white'>
-  <Timer
-  count={onMove === "W" && playedMoves.current.length !== 0 && !winner}
-  time={whiteTime}
-  setTime={setWhiteTime}
-  /></div>
-  </div>
-  </>)
+    <div className={`board-bg${boardIsFlipped ? " flip" : ""}`}>
+      <div className='timer'>
+      <Timer 
+      count={onMove === "B" && !winner}
+      time={blackTime}
+      setTime={setBlackTime}
+      /> </div>
+      <div className='board'>
+        {chessBoard.map((row, rowIndex) => 
+        <div 
+        key={rowIndex}
+        className='row'>
+          {row.map((tile, columnIndex) => 
+          <Tile 
+          key={columnIndex}
+          tileDrop={(e)=>{tileDrop(e, rowIndex, columnIndex)}}
+          isBlack={(rowIndex + columnIndex)%2===0}
+          piece={tile.length === 2 ?
+            <Piece 
+            onDragStart={(e)=>{pieceDragStart(e, rowIndex, columnIndex)}}
+            imageSrc={import.meta.env.BASE_URL + 'Chess_' + tile + '.png'}>
+            </Piece> : tile === "P" &&
+            <Promotion
+            promotePiece={(promoteTo)=>{promotePiece(promoteTo, rowIndex, columnIndex)}}
+            promoteColor={onMove}
+            >
+
+            </Promotion>
+            }
+            >
+          </Tile>
+          )}
+        </div>
+        )}
+      </div>
+      <div className='timer white'>
+      <Timer
+      count={onMove === "W" && playedMoves.current.length !== 0 && !winner}
+      time={whiteTime}
+      setTime={setWhiteTime}
+      /></div>
+    </div>
+    <div className='right-panel'>
+
+    </div>
+  </div>)
   
   return domBoard
 }
 
 
 
-export default Board
+export default App
