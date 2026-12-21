@@ -113,6 +113,7 @@ function App(){
   const [whiteTime, setWhiteTime] = useState(timeForEachPlayer);
 
   const [boardIsFlipped, setBoardIsFlipped] = useState(false);
+  const [flipOnMove, setFlipOnMove] = useState(false);
   
   if (blackTime <= 0 && !winner ) setWinner({color: "White", reason: "Time"});
   if (whiteTime <= 0 && !winner) setWinner({color: "Black", reason: "Time"}); 
@@ -161,6 +162,7 @@ function App(){
       } else {
         toggleOnMove();
         mateCheck(newBoard);
+        if (flipOnMove) setBoardIsFlipped(prev => !prev);
       }
 
 
@@ -185,6 +187,7 @@ function App(){
 
     setChessBoard(newBoard);
     toggleOnMove();
+    setBoardIsFlipped(prev => !prev);
   }
 
   function mateCheck(board) {
@@ -238,7 +241,15 @@ function App(){
   (
   <div className='game'>
     <div className='left-panel'>
-    <button className='flip-btn' onClick={() => {setBoardIsFlipped(!boardIsFlipped)}}>Flip Board</button>
+    <button className='flip-btn' onClick={() => {setBoardIsFlipped(prev => !prev)}}>Flip Board</button>
+    <label className='flip-toggle'>
+      <input 
+        type='checkbox'
+        checked={flipOnMove}
+        onChange={() => {setFlipOnMove(prev => !prev)}}
+      />
+      Toggle flip on each move
+    </label>
     {winner && 
       <div className='winner-pop'>
         {winner.color + " has won by:"}
