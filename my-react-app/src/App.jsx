@@ -24,12 +24,13 @@ const testingBoard = [
   ["BR", "BN", "BB", "BQ", "BK", "BB", "BN", "BR"]
 ]
 
-function Tile({ tileDrop, isBlack, piece}){
+function Tile({ tileDrop, tileClick, isBlack, isSelected, piece}){
      
 
   return (
     <div 
-    className={`tile ${isBlack ? "black" : ""}`}
+    className={`tile ${isBlack ? "black" : ""} ${isSelected ? "selected" : ""}`}
+    onClick={tileClick}
     onDrop={tileDrop}
     onDragOver={(event)=>{event.preventDefault()}}>
       {piece}
@@ -37,13 +38,14 @@ function Tile({ tileDrop, isBlack, piece}){
   )
 }
 
-function Piece({imageSrc, onDragStart}){
+function Piece({imageSrc, onDragStart, onClick}){
 
   return (
     
       <img 
       src={imageSrc}
       onDragStart={onDragStart}
+      onClick={onClick}
       ></img>
     
   )
@@ -114,6 +116,8 @@ function App(){
 
   const [boardIsFlipped, setBoardIsFlipped] = useState(false);
   const [flipOnMove, setFlipOnMove] = useState(false);
+
+  const [selectedPiece, setSelectedPiece] = useState({row: null, columnIndex: null});
   
   if (blackTime <= 0 && !winner ) setWinner({color: "White", reason: "Time"});
   if (whiteTime <= 0 && !winner) setWinner({color: "Black", reason: "Time"}); 
@@ -125,11 +129,6 @@ function App(){
    chessBoard[7].some((tile) => {
     if (tile === "P") return true; 
    });
-
-  function oppositeColor(color) {
-    return color === "W" ? "B" : "W";
-  }
-
 
   function tryMove(origin, destination){
 
@@ -174,9 +173,9 @@ function App(){
         piece: newBoard[destination.row][destination.column]}
         playedMoves.current.push(lastMove);
         
-        
         setChessBoard(newBoard);
-    }
+      }
+      setSelectedPiece({row: null, column: null});
   }
 
   function promotePiece(promoteTo, rowIndex, columnIndex) {
@@ -204,6 +203,10 @@ function App(){
       }
   }
 
+  function oppositeColor(color) {
+    return color === "W" ? "B" : "W";
+  }
+
   function toggleOnMove(){
     setOnMove(oppositeColor(onMove));
   }
@@ -216,6 +219,12 @@ function App(){
     setWhiteTime(timeForEachPlayer);
     setBlackTime(timeForEachPlayer);
 
+  }
+
+  function tileClick(rowIndex, columnIndex) {
+    if (selectedPiece.row !== null) {
+      tryMove(selectedPiece, {row: rowIndex, column: columnIndex})
+    }
   }
 
   function tileDrop(event, rowIndex, columnIndex) {
@@ -234,6 +243,21 @@ function App(){
   function pieceDragStart(event, rowIndex, columnIndex){
     const data = JSON.stringify({row: rowIndex, column: columnIndex});
     event.dataTransfer.setData("origin", data);
+  }
+
+  function togglePiece(rowIndex, columnIndex) {
+    if (chessBoard[rowIndex][columnIndex][0] !== onMove) {
+      return;
+    }
+    
+    if (selectedPiece.row === null) {
+      setSelectedPiece({row: rowIndex, column: columnIndex});
+    } else if (selectedPiece.row === rowIndex && selectedPiece.column === columnIndex) {
+      setSelectedPiece({row: null, column: null});
+    } else {
+      setSelectedPiece({row: rowIndex, column: columnIndex});
+    }
+    console.log(selectedPiece);
   }
 
 
@@ -273,10 +297,13 @@ function App(){
           {row.map((tile, columnIndex) => 
           <Tile 
           key={columnIndex}
+          tileClick={()=>{tileClick(rowIndex, columnIndex)}}
           tileDrop={(e)=>{tileDrop(e, rowIndex, columnIndex)}}
           isBlack={(rowIndex + columnIndex)%2===0}
+          isSelected={selectedPiece.row === rowIndex && selectedPiece.column === columnIndex}
           piece={tile.length === 2 ?
             <Piece 
+            onClick={()=>{togglePiece(rowIndex, columnIndex)}}
             onDragStart={(e)=>{pieceDragStart(e, rowIndex, columnIndex)}}
             imageSrc={import.meta.env.BASE_URL + 'Chess_' + tile + '.png'}>
             </Piece> : tile === "P" &&
