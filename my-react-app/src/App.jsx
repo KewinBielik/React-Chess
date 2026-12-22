@@ -101,9 +101,12 @@ function Timer({count, time, setTime}) {
   )
 }
 
-function Grave({takenPieces}) {
+function Grave({takenPieces, advantage}) {
+  
+  const color = takenPieces[0] ? takenPieces[0][0] : "B";
+
   return (
-    <div className='grave'>
+    <div className='grave' style={color === "B" ? {color: 'white'} : {}}>
       {takenPieces.map((piece, pieceIndex) => 
         piece[1] === "P" && <img 
         key={pieceIndex}
@@ -129,6 +132,7 @@ function Grave({takenPieces}) {
         key={pieceIndex}
         src={import.meta.env.BASE_URL + 'Chess_' + piece + '.png'}/>
       )}
+      {advantage > 0 && "+" + advantage}
     </div>
   )
 }
@@ -177,6 +181,31 @@ function App(){
       graveWhite.push(move.captured);
     }
   })
+
+  const blackPoints = graveWhite.reduce((acc, piece) => {
+    if (piece[1] === "P") {
+      return acc + 1;
+    } else if (piece[1] === "N" || piece[1] === "B") {
+      return acc + 3;
+    } else if (piece[1] === "R") {
+      return acc + 5
+    } else {
+      return acc + 9
+    }
+  }, 0)
+  
+  const whitePoints = graveBlack.reduce((acc, piece) => {
+    if (piece[1] === "P") {
+      return acc + 1;
+    } else if (piece[1] === "N" || piece[1] === "B") {
+      return acc + 3;
+    } else if (piece[1] === "R") {
+      return acc + 5
+    } else {
+      return acc + 9
+    }
+  }, 0)
+
 
   if (blackTime <= 0 && !winner ) setWinner({color: "White", reason: "Time"});
   if (whiteTime <= 0 && !winner) setWinner({color: "Black", reason: "Time"}); 
@@ -349,6 +378,7 @@ function App(){
       <div className='grave-timer-bg'>
         <Grave 
         takenPieces={graveWhite}
+        advantage={blackPoints > whitePoints ? blackPoints - whitePoints : 0}
         />
         <div className='timer'>
         <Timer 
@@ -392,6 +422,7 @@ function App(){
       <div className='grave-timer-bg'>
         <Grave 
         takenPieces={graveBlack}
+        advantage={whitePoints > blackPoints ? whitePoints - blackPoints : 0}
         />
         <div className='timer white'>
         <Timer
