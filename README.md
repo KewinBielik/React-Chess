@@ -19,7 +19,7 @@ The goal is to create a fully functional and playable chess game using React. On
 - [x] Runs two clocks, each for one player.
 - [x] Calls out the winner.
 - [x] Can move pieces by clicking tiles (instead of dragging)
-- [ ] Shows which pieces have been taken.
+- [x] Shows which pieces have been taken.
 - [ ] Has the option to highlight tiles.
 - [x] An option to flip the board.
 - [ ] Drawing lines??

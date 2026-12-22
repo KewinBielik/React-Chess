@@ -378,12 +378,6 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
           return false;
         }
 
-        const anythingInPath = scanRow(origin, destination, chessBoard);
-        if (anythingInPath) { 
-          // console.log("castle path is blocked");
-          return false;
-        }
-
         let rook = {row: origin.row, column: 0};
         let path = [origin, {row: origin.row, column: 3}];
 
@@ -391,6 +385,12 @@ export function checkMove(origin, destination, chessBoard, playedMoves){
           rook = {row: origin.row, column: 7};
           path = [origin, {row: origin.row, column: 5}];
         }
+
+        const anythingInBetween = scanRow(origin, rook, chessBoard);
+        if (anythingInBetween) {
+          return false;
+        }
+
 
         if (haveMoved([origin, rook])) {
           // console.log("King or rook has moved already, queen side castle not possible");

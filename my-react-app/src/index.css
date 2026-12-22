@@ -13,7 +13,7 @@ body {
   align-items:center;
   gap: 2rem;
   width: 100%;
-  margin: 1rem;
+  margin: 0 1rem;
   padding: 1rem;
   background-color: rgb(73, 100, 100);
 }
@@ -94,7 +94,34 @@ body {
   background-color: gray;
 }
 
+.grave-timer-bg {
+  display: flex;
+  width: 100%;
+}
+
+.grave {
+  display: flex;
+  align-items: center;
+  background-color:  rgb(73, 100, 100);
+  width: 100%;
+  height: 45px;
+}
+
+.grave img {
+  width: 45px;
+  flex-shrink: 0;
+  position: relative;
+  /* height: 30px; */
+}
+
+.grave img + img {
+  margin-left: -20px;
+}
+
 .timer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100px;
   margin-right: 0.5rem;
   background-color: black;

@@ -24,12 +24,12 @@ const testingBoard = [
   ["BR", "BN", "BB", "BQ", "BK", "BB", "BN", "BR"]
 ]
 
-function Tile({ tileDrop, tileClick, isBlack, isSelected, piece}){
+function Tile({ tileDrop, tileClick, isBlack, isSelected, isSeen, piece}){
      
 
   return (
     <div 
-    className={`tile ${isBlack ? "black" : ""} ${isSelected ? "selected" : ""}`}
+    className={`tile ${isBlack ? "black" : ""} ${isSelected || isSeen ? "selected" : ""}`}
     onClick={tileClick}
     onDrop={tileDrop}
     onDragOver={(event)=>{event.preventDefault()}}>
@@ -101,6 +101,38 @@ function Timer({count, time, setTime}) {
   )
 }
 
+function Grave({takenPieces}) {
+  return (
+    <div className='grave'>
+      {takenPieces.map((piece, pieceIndex) => 
+        piece[1] === "P" && <img 
+        key={pieceIndex}
+        src={import.meta.env.BASE_URL + 'Chess_' + piece + '.png'}/>
+      )}
+      {takenPieces.map((piece, pieceIndex) => 
+        piece[1] === "N" && <img 
+        key={pieceIndex}
+        src={import.meta.env.BASE_URL + 'Chess_' + piece + '.png'}/>
+      )}
+      {takenPieces.map((piece, pieceIndex) => 
+        piece[1] === "B" && <img 
+        key={pieceIndex}
+        src={import.meta.env.BASE_URL + 'Chess_' + piece + '.png'}/>
+      )}
+      {takenPieces.map((piece, pieceIndex) => 
+        piece[1] === "R" && <img 
+        key={pieceIndex}
+        src={import.meta.env.BASE_URL + 'Chess_' + piece + '.png'}/>
+      )}
+      {takenPieces.map((piece, pieceIndex) => 
+        piece[1] === "Q" && <img 
+        key={pieceIndex}
+        src={import.meta.env.BASE_URL + 'Chess_' + piece + '.png'}/>
+      )}
+    </div>
+  )
+}
+
 
 function App(){
 
@@ -119,6 +151,33 @@ function App(){
 
   const [selectedPiece, setSelectedPiece] = useState({row: null, columnIndex: null});
   
+  const selectedPieceCanMoveTo = [];
+  if (selectedPiece.row !== null) {
+    chessBoard.map((row, rowIndex) => {
+      row.map((tile, columnIndex) => {
+        const movePossible = moves.checkMove(selectedPiece, {row: rowIndex, column: columnIndex}, chessBoard, playedMoves.current);
+        if (movePossible) {
+          let testBoard = chessBoard.map(row => [...row]);
+          let lastMove = playedMoves.current.at(-1);
+          testBoard = moves.movePiece(selectedPiece, {row: rowIndex, column: columnIndex}, testBoard, lastMove);
+          const king = moves.findKing(onMove, testBoard);
+          const selfCheck = moves.isChecked(king, testBoard);
+          if (!selfCheck) selectedPieceCanMoveTo.push({row: rowIndex, column: columnIndex});
+        }
+      })
+    })
+  }
+
+  const graveWhite = [];
+  const graveBlack = [];
+  playedMoves.current.map(move => {
+    if (move.captured[0] === "B") {
+      graveBlack.push(move.captured);
+    } else if (move.captured[0] === "W") {
+      graveWhite.push(move.captured);
+    }
+  })
+
   if (blackTime <= 0 && !winner ) setWinner({color: "White", reason: "Time"});
   if (whiteTime <= 0 && !winner) setWinner({color: "Black", reason: "Time"}); 
 
@@ -170,7 +229,8 @@ function App(){
       lastMove = {
         origin: origin, 
         destination: destination, 
-        piece: newBoard[destination.row][destination.column]}
+        piece: newBoard[destination.row][destination.column],
+        captured: chessBoard[destination.row][destination.column]}
         playedMoves.current.push(lastMove);
         
         setChessBoard(newBoard);
@@ -186,7 +246,7 @@ function App(){
 
     setChessBoard(newBoard);
     toggleOnMove();
-    setBoardIsFlipped(prev => !prev);
+    if (flipOnMove) setBoardIsFlipped(prev => !prev);
   }
 
   function mateCheck(board) {
@@ -223,7 +283,11 @@ function App(){
 
   function tileClick(rowIndex, columnIndex) {
     if (selectedPiece.row !== null) {
-      tryMove(selectedPiece, {row: rowIndex, column: columnIndex})
+      if (chessBoard[rowIndex][columnIndex][0] === onMove) {
+        return
+      } else [
+        tryMove(selectedPiece, {row: rowIndex, column: columnIndex})
+      ]
     }
   }
 
@@ -257,7 +321,6 @@ function App(){
     } else {
       setSelectedPiece({row: rowIndex, column: columnIndex});
     }
-    console.log(selectedPiece);
   }
 
 
@@ -283,12 +346,17 @@ function App(){
       </div>}
     </div>
     <div className={`board-bg${boardIsFlipped ? " flip" : ""}`}>
-      <div className='timer'>
-      <Timer 
-      count={onMove === "B" && !winner}
-      time={blackTime}
-      setTime={setBlackTime}
-      /> </div>
+      <div className='grave-timer-bg'>
+        <Grave 
+        takenPieces={graveWhite}
+        />
+        <div className='timer'>
+        <Timer 
+        count={onMove === "B" && !winner}
+        time={blackTime}
+        setTime={setBlackTime}
+        /> </div>
+      </div>
       <div className='board'>
         {chessBoard.map((row, rowIndex) => 
         <div 
@@ -301,6 +369,7 @@ function App(){
           tileDrop={(e)=>{tileDrop(e, rowIndex, columnIndex)}}
           isBlack={(rowIndex + columnIndex)%2===0}
           isSelected={selectedPiece.row === rowIndex && selectedPiece.column === columnIndex}
+          isSeen={selectedPieceCanMoveTo.some(tile => tile.row === rowIndex && tile.column === columnIndex)}
           piece={tile.length === 2 ?
             <Piece 
             onClick={()=>{togglePiece(rowIndex, columnIndex)}}
@@ -320,12 +389,17 @@ function App(){
         </div>
         )}
       </div>
-      <div className='timer white'>
-      <Timer
-      count={onMove === "W" && playedMoves.current.length !== 0 && !winner}
-      time={whiteTime}
-      setTime={setWhiteTime}
-      /></div>
+      <div className='grave-timer-bg'>
+        <Grave 
+        takenPieces={graveBlack}
+        />
+        <div className='timer white'>
+        <Timer
+        count={onMove === "W" && playedMoves.current.length !== 0 && !winner}
+        time={whiteTime}
+        setTime={setWhiteTime}
+        /></div>
+      </div>
     </div>
     <div className='right-panel'>
 
