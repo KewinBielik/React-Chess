@@ -1,5 +1,6 @@
 import { useEffect, useState, useRef } from 'react'
 import * as moves from "./moves.js"
+import Board from "./Board.jsx"
 
 
 const initialBoard = [
@@ -23,58 +24,6 @@ const testingBoard = [
   ["BP", "BP", "BP", "BP", "BP", "BP", "BP", "BP"],
   ["BR", "BN", "BB", "BQ", "BK", "BB", "BN", "BR"]
 ]
-
-function Tile({ tileDrop, tileClick, isBlack, isSelected, isSeen, piece}){
-     
-
-  return (
-    <div 
-    className={`tile ${isBlack ? "black" : ""} ${isSelected || isSeen ? "selected" : ""}`}
-    onClick={tileClick}
-    onDrop={tileDrop}
-    onDragOver={(event)=>{event.preventDefault()}}>
-      {piece}
-    </div>
-  )
-}
-
-function Piece({imageSrc, onDragStart, onClick}){
-
-  return (
-    
-      <img 
-      src={imageSrc}
-      onDragStart={onDragStart}
-      onClick={onClick}
-      ></img>
-    
-  )
-}
-
-function Promotion({promotePiece, promoteColor}) {
-
-
-  return (
-    <div className='promotion'>
-    <img 
-    src={import.meta.env.BASE_URL + 'Chess_' + promoteColor + 'Q.png'}
-    onClick={()=>{promotePiece(promoteColor + "Q")}}
-    />
-    <img 
-    src={import.meta.env.BASE_URL + 'Chess_' + promoteColor + 'R.png'}
-    onClick={()=>{promotePiece(promoteColor + "R")}}
-    />
-    <img 
-    src={import.meta.env.BASE_URL + 'Chess_' + promoteColor + 'B.png'}
-    onClick={()=>{promotePiece(promoteColor + "B")}}
-    />
-    <img 
-    src={import.meta.env.BASE_URL + 'Chess_' + promoteColor + 'N.png'}
-    onClick={()=>{promotePiece(promoteColor + "N")}}
-    />
-    </div>
-  )
-}
 
 function Timer({count, time, setTime}) {
   
@@ -103,34 +52,14 @@ function Timer({count, time, setTime}) {
 
 function Grave({takenPieces, advantage}) {
   
-  const color = takenPieces[0] ? takenPieces[0][0] : "B";
+  const color = takenPieces[0] ? takenPieces[0].piece[0] : "B";
 
   return (
     <div className='grave' style={color === "B" ? {color: 'white'} : {}}>
       {takenPieces.map((piece, pieceIndex) => 
-        piece[1] === "P" && <img 
+        <img 
         key={pieceIndex}
-        src={import.meta.env.BASE_URL + 'Chess_' + piece + '.png'}/>
-      )}
-      {takenPieces.map((piece, pieceIndex) => 
-        piece[1] === "N" && <img 
-        key={pieceIndex}
-        src={import.meta.env.BASE_URL + 'Chess_' + piece + '.png'}/>
-      )}
-      {takenPieces.map((piece, pieceIndex) => 
-        piece[1] === "B" && <img 
-        key={pieceIndex}
-        src={import.meta.env.BASE_URL + 'Chess_' + piece + '.png'}/>
-      )}
-      {takenPieces.map((piece, pieceIndex) => 
-        piece[1] === "R" && <img 
-        key={pieceIndex}
-        src={import.meta.env.BASE_URL + 'Chess_' + piece + '.png'}/>
-      )}
-      {takenPieces.map((piece, pieceIndex) => 
-        piece[1] === "Q" && <img 
-        key={pieceIndex}
-        src={import.meta.env.BASE_URL + 'Chess_' + piece + '.png'}/>
+        src={import.meta.env.BASE_URL + 'Chess_' + piece.piece + '.png'}/>
       )}
       {advantage > 0 && "+" + advantage}
     </div>
@@ -153,36 +82,35 @@ function App(){
   const [boardIsFlipped, setBoardIsFlipped] = useState(false);
   const [flipOnMove, setFlipOnMove] = useState(false);
 
-  const [selectedPiece, setSelectedPiece] = useState({row: null, columnIndex: null});
+  const [selectedPiece, setSelectedPiece] = useState({row: null, column: null});
 
-  const capturedByBlack = {pieces: [], points: 0};
-  const capturedByWhite = {pieces: [], points: 0};
+  const capturedByBlack = [];
+  const capturedByWhite = [];
   playedMoves.current.map(move => {
     if (move.captured[0] === "B") {
-      capturedByWhite.pieces.push(move.captured);
       if (move.captured[1] === "P") {
-        capturedByWhite.points += 1;
+        capturedByWhite.push({piece: move.captured, points: 1});
       } else if (move.captured[1] === "N" || move.captured[1] === "B") {
-        capturedByWhite.points += 3;
+        capturedByWhite.push({piece: move.captured, points: 3});
       } else if (move.captured[1] === "R") {
-        capturedByWhite.points += 5;
+        capturedByWhite.push({piece: move.captured, points: 5});
       } else {
-        capturedByWhite.points += 9;
+        capturedByWhite.push({piece: move.captured, points: 9});
       }
     } else if (move.captured[0] === "W") {
-      capturedByBlack.pieces.push(move.captured);
       if (move.captured[1] === "P") {
-        capturedByBlack.points += 1;
+        capturedByBlack.push({piece: move.captured, points: 1});
       } else if (move.captured[1] === "N" || move.captured[1] === "B") {
-        capturedByBlack.points += 3;
+        capturedByBlack.push({piece: move.captured, points: 3});
       } else if (move.captured[1] === "R") {
-        capturedByBlack.points += 5;
+        capturedByBlack.push({piece: move.captured, points: 5});
       } else {
-        capturedByBlack.points += 9;
+        capturedByBlack.push({piece: move.captured, points: 9});
       }
     }
   })
-
+  capturedByBlack.sort((a,b) => a.points - b.points);
+  capturedByWhite.sort((a,b) => a.points - b.points);
 
   if (blackTime <= 0 && !winner ) setWinner({color: "White", reason: "Time"});
   if (whiteTime <= 0 && !winner) setWinner({color: "Black", reason: "Time"}); 
@@ -206,7 +134,7 @@ function App(){
     const movePossible = moves.checkMove(origin, destination, chessBoard, playedMoves.current);
     if (movePossible) {
       let newBoard = chessBoard.map(row => [...row]);
-      let lastMove = playedMoves.current.at(-1);
+      const lastMove = playedMoves.current.at(-1);
       newBoard = moves.movePiece(origin, destination, newBoard, lastMove);
 
       // Check for Checks!
@@ -228,17 +156,18 @@ function App(){
         mateCheck(newBoard);
         if (flipOnMove) setBoardIsFlipped(prev => !prev);
       }
-
-
-
-
-      lastMove = {
+      
+      const newLastMove = {
         origin: origin, 
         destination: destination, 
         piece: newBoard[destination.row][destination.column],
         captured: chessBoard[destination.row][destination.column]}
-        playedMoves.current.push(lastMove);
+      
+      if (moves.isEnPassant(destination, lastMove)) {
+        newLastMove.captured = oppositeColor(onMove) + "P";  
+      }
         
+        playedMoves.current.push(newLastMove);
         setChessBoard(newBoard);
       }
       setSelectedPiece({row: null, column: null});
@@ -287,34 +216,6 @@ function App(){
 
   }
 
-  function tileClick(rowIndex, columnIndex) {
-    if (selectedPiece.row !== null) {
-      if (chessBoard[rowIndex][columnIndex][0] === onMove) {
-        return
-      } else [
-        tryMove(selectedPiece, {row: rowIndex, column: columnIndex})
-      ]
-    }
-  }
-
-  function tileDrop(event, rowIndex, columnIndex) {
-    const data = event.dataTransfer.getData("origin");
-    const origin = JSON.parse(data);
-    const movingPieceColor = chessBoard[origin.row][origin.column][0];
-
-    if (onMove === movingPieceColor){
-      const destination = {row: rowIndex, column: columnIndex};
-      tryMove(origin, destination);
-    } else {
-      console.log((onMove==="W" ? "White" : "Black") + " is on move");
-    }
-  }
-
-  function pieceDragStart(event, rowIndex, columnIndex){
-    const data = JSON.stringify({row: rowIndex, column: columnIndex});
-    event.dataTransfer.setData("origin", data);
-  }
-
   function togglePiece(rowIndex, columnIndex) {
     if (chessBoard[rowIndex][columnIndex][0] !== onMove) {
       return;
@@ -328,24 +229,8 @@ function App(){
       setSelectedPiece({row: rowIndex, column: columnIndex});
     }
   }
-
-  function selectedPieceCanMoveTo (rowIndex, columnIndex) {
-    if (selectedPiece.row !== null) {
-      const movePossible = moves.checkMove(selectedPiece, {row: rowIndex, column: columnIndex}, chessBoard, playedMoves.current);
-      if (movePossible) {
-        let testBoard = chessBoard.map(row => [...row]);
-        const lastMove = playedMoves.current.at(-1);
-        testBoard = moves.movePiece(selectedPiece, {row: rowIndex, column: columnIndex}, testBoard, lastMove);
-        const king = moves.findKing(onMove, testBoard);
-        const selfCheck = moves.isChecked(king, testBoard);
-        if (!selfCheck) return true;
-      } 
-    }
-  }
-
-
-  const domBoard = 
-  (
+  
+  return (
   <div className='game'>
     <div className='left-panel'>
     <button className='flip-btn' onClick={() => {setBoardIsFlipped(prev => !prev)}}>Flip Board</button>
@@ -368,8 +253,8 @@ function App(){
     <div className={`board-bg${boardIsFlipped ? " flip" : ""}`}>
       <div className='grave-timer-bg'>
         <Grave 
-        takenPieces={capturedByBlack.pieces}
-        advantage={capturedByBlack.points - capturedByWhite.points}
+        takenPieces={capturedByBlack}
+        advantage={capturedByBlack.reduce((acc, piece) => acc + piece.points, 0) - capturedByWhite.reduce((acc, piece) => acc + piece.points, 0)}
         />
         <div className='timer'>
         <Timer 
@@ -378,42 +263,19 @@ function App(){
         setTime={setBlackTime}
         /> </div>
       </div>
-      <div className='board'>
-        {chessBoard.map((row, rowIndex) => 
-        <div 
-        key={rowIndex}
-        className='row'>
-          {row.map((tile, columnIndex) => 
-          <Tile 
-          key={columnIndex}
-          tileClick={()=>{tileClick(rowIndex, columnIndex)}}
-          tileDrop={(e)=>{tileDrop(e, rowIndex, columnIndex)}}
-          isBlack={(rowIndex + columnIndex)%2===0}
-          isSelected={selectedPiece.row === rowIndex && selectedPiece.column === columnIndex}
-          isSeen={selectedPieceCanMoveTo(rowIndex, columnIndex)}
-          piece={tile.length === 2 ?
-            <Piece 
-            onClick={()=>{togglePiece(rowIndex, columnIndex)}}
-            onDragStart={(e)=>{pieceDragStart(e, rowIndex, columnIndex)}}
-            imageSrc={import.meta.env.BASE_URL + 'Chess_' + tile + '.png'}>
-            </Piece> : tile === "P" &&
-            <Promotion
-            promotePiece={(promoteTo)=>{promotePiece(promoteTo, rowIndex, columnIndex)}}
-            promoteColor={onMove}
-            >
-
-            </Promotion>
-            }
-            >
-          </Tile>
-          )}
-        </div>
-        )}
-      </div>
+      <Board 
+      chessBoard={chessBoard}
+      selectedPiece={selectedPiece}
+      onMove={onMove}
+      playedMoves={playedMoves}
+      tryMove={tryMove}
+      togglePiece={togglePiece}
+      promotePiece={promotePiece}
+      />
       <div className='grave-timer-bg'>
         <Grave 
-        takenPieces={capturedByWhite.pieces}
-        advantage={capturedByWhite.points - capturedByBlack.points}
+        takenPieces={capturedByWhite}
+        advantage={capturedByWhite.reduce((acc, piece) => acc + piece.points, 0) - capturedByBlack.reduce((acc, piece) => acc + piece.points, 0)}
         />
         <div className='timer white'>
         <Timer
@@ -427,8 +289,6 @@ function App(){
 
     </div>
   </div>)
-  
-  return domBoard
 }
 
 
