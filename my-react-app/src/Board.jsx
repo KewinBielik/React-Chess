@@ -1,11 +1,14 @@
 import * as moves from "./moves.js"
 
-function Tile({ tileDrop, tileClick, isBlack, isSelected, isSeen, content}){
+function Tile({ tileDrop, tileClick, tileRightClick, isBlack, isSelected, isSeen, isHighlighted, content}){
      
     return (
       <div 
-      className={`tile ${isBlack ? "black" : ""} ${isSelected || isSeen ? "selected" : ""}`}
+      className={`tile ${isBlack ? "black" : ""} ${isHighlighted ? "highlighted" : isSelected || isSeen ? "selected" : ""}`}
       onClick={tileClick}
+      onContextMenu={(e) => 
+        { e.preventDefault(); 
+        tileRightClick()}}
       onDrop={tileDrop}
       onDragOver={(event)=>{event.preventDefault()}}>
         {content}
@@ -53,7 +56,7 @@ function Promotion({promotePiece, promoteColor}) {
   }
 
 
-function Board({chessBoard, selectedPiece, tryMove, onMove, togglePiece, promotePiece, playedMoves}) {
+function Board({chessBoard, selectedPiece, highlightedTiles, tryMove, onMove, togglePiece, highlightTile, promotePiece, playedMoves}) {
     
     function tileClick(rowIndex, columnIndex) {
         if (selectedPiece.row !== null) {
@@ -107,10 +110,12 @@ function Board({chessBoard, selectedPiece, tryMove, onMove, togglePiece, promote
           <Tile 
           key={columnIndex}
           tileClick={()=>{tileClick(rowIndex, columnIndex)}}
+          tileRightClick={() => {highlightTile(rowIndex, columnIndex)}}
           tileDrop={(e)=>{tileDrop(e, rowIndex, columnIndex)}}
           isBlack={(rowIndex + columnIndex)%2===0}
           isSelected={selectedPiece.row === rowIndex && selectedPiece.column === columnIndex}
           isSeen={selectedPieceCanMoveTo(rowIndex, columnIndex)}
+          isHighlighted={highlightedTiles.some((tile) => {return (tile.row === rowIndex && tile.column === columnIndex)})}
           content={tile.length === 2 ?
             <Piece 
             onClick={()=>{togglePiece(rowIndex, columnIndex)}}

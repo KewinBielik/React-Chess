@@ -83,6 +83,7 @@ function App(){
   const [flipOnMove, setFlipOnMove] = useState(false);
 
   const [selectedPiece, setSelectedPiece] = useState({row: null, column: null});
+  const [highlightedTiles, setHighlightedTiles] = useState([]);
 
   const capturedByBlack = [];
   const capturedByWhite = [];
@@ -217,6 +218,8 @@ function App(){
   }
 
   function togglePiece(rowIndex, columnIndex) {
+    
+
     if (chessBoard[rowIndex][columnIndex][0] !== onMove) {
       return;
     }
@@ -227,6 +230,18 @@ function App(){
       setSelectedPiece({row: null, column: null});
     } else {
       setSelectedPiece({row: rowIndex, column: columnIndex});
+    }
+  }
+
+  function highlightTile(rowIndex, columnIndex) {
+    const tileAlreadyHighlitghted = highlightedTiles.some((tile) => { return (tile.row === rowIndex && tile.column === columnIndex)});
+    if (tileAlreadyHighlitghted) {
+      const newHighlightedTiles = highlightedTiles.filter(tile => tile.row !== rowIndex || tile.column !== columnIndex);  
+      setHighlightedTiles(newHighlightedTiles);
+    } else {
+      const newHighlightedTiles = [...highlightedTiles]
+      newHighlightedTiles.push({row: rowIndex, column: columnIndex})
+      setHighlightedTiles(newHighlightedTiles);
     }
   }
   
@@ -250,7 +265,7 @@ function App(){
         <button onClick={resetBoard}>Play again</button>
       </div>}
     </div>
-    <div className={`board-bg${boardIsFlipped ? " flip" : ""}`}>
+    <div className={`board-bg${boardIsFlipped ? " flip" : ""}`} onClick={() => {setHighlightedTiles([])}}>
       <div className='grave-timer-bg'>
         <Grave 
         takenPieces={capturedByBlack}
@@ -266,10 +281,12 @@ function App(){
       <Board 
       chessBoard={chessBoard}
       selectedPiece={selectedPiece}
+      highlightedTiles={highlightedTiles}
       onMove={onMove}
       playedMoves={playedMoves}
       tryMove={tryMove}
       togglePiece={togglePiece}
+      highlightTile={highlightTile}
       promotePiece={promotePiece}
       />
       <div className='grave-timer-bg'>

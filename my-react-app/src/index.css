@@ -81,6 +81,10 @@ body {
   background-image: linear-gradient(rgba(255, 255, 100, 0.6), rgba(255, 255, 100, 0.6));
 }
 
+.tile.highlighted {
+  background-image: linear-gradient(rgba(255, 100, 100, 0.6), rgba(255, 100, 100, 0.6));
+}
+
 .tile img {
   width: 80px;
   -webkit-user-select: none;   /* Chrome/Safari */
