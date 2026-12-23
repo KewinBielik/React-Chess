@@ -154,57 +154,34 @@ function App(){
   const [flipOnMove, setFlipOnMove] = useState(false);
 
   const [selectedPiece, setSelectedPiece] = useState({row: null, columnIndex: null});
-  
-  const selectedPieceCanMoveTo = [];
-  if (selectedPiece.row !== null) {
-    chessBoard.map((row, rowIndex) => {
-      row.map((tile, columnIndex) => {
-        const movePossible = moves.checkMove(selectedPiece, {row: rowIndex, column: columnIndex}, chessBoard, playedMoves.current);
-        if (movePossible) {
-          let testBoard = chessBoard.map(row => [...row]);
-          let lastMove = playedMoves.current.at(-1);
-          testBoard = moves.movePiece(selectedPiece, {row: rowIndex, column: columnIndex}, testBoard, lastMove);
-          const king = moves.findKing(onMove, testBoard);
-          const selfCheck = moves.isChecked(king, testBoard);
-          if (!selfCheck) selectedPieceCanMoveTo.push({row: rowIndex, column: columnIndex});
-        }
-      })
-    })
-  }
 
-  const graveWhite = [];
-  const graveBlack = [];
+  const capturedByBlack = {pieces: [], points: 0};
+  const capturedByWhite = {pieces: [], points: 0};
   playedMoves.current.map(move => {
     if (move.captured[0] === "B") {
-      graveBlack.push(move.captured);
+      capturedByWhite.pieces.push(move.captured);
+      if (move.captured[1] === "P") {
+        capturedByWhite.points += 1;
+      } else if (move.captured[1] === "N" || move.captured[1] === "B") {
+        capturedByWhite.points += 3;
+      } else if (move.captured[1] === "R") {
+        capturedByWhite.points += 5;
+      } else {
+        capturedByWhite.points += 9;
+      }
     } else if (move.captured[0] === "W") {
-      graveWhite.push(move.captured);
+      capturedByBlack.pieces.push(move.captured);
+      if (move.captured[1] === "P") {
+        capturedByBlack.points += 1;
+      } else if (move.captured[1] === "N" || move.captured[1] === "B") {
+        capturedByBlack.points += 3;
+      } else if (move.captured[1] === "R") {
+        capturedByBlack.points += 5;
+      } else {
+        capturedByBlack.points += 9;
+      }
     }
   })
-
-  const blackPoints = graveWhite.reduce((acc, piece) => {
-    if (piece[1] === "P") {
-      return acc + 1;
-    } else if (piece[1] === "N" || piece[1] === "B") {
-      return acc + 3;
-    } else if (piece[1] === "R") {
-      return acc + 5
-    } else {
-      return acc + 9
-    }
-  }, 0)
-  
-  const whitePoints = graveBlack.reduce((acc, piece) => {
-    if (piece[1] === "P") {
-      return acc + 1;
-    } else if (piece[1] === "N" || piece[1] === "B") {
-      return acc + 3;
-    } else if (piece[1] === "R") {
-      return acc + 5
-    } else {
-      return acc + 9
-    }
-  }, 0)
 
 
   if (blackTime <= 0 && !winner ) setWinner({color: "White", reason: "Time"});
@@ -352,6 +329,20 @@ function App(){
     }
   }
 
+  function selectedPieceCanMoveTo (rowIndex, columnIndex) {
+    if (selectedPiece.row !== null) {
+      const movePossible = moves.checkMove(selectedPiece, {row: rowIndex, column: columnIndex}, chessBoard, playedMoves.current);
+      if (movePossible) {
+        let testBoard = chessBoard.map(row => [...row]);
+        const lastMove = playedMoves.current.at(-1);
+        testBoard = moves.movePiece(selectedPiece, {row: rowIndex, column: columnIndex}, testBoard, lastMove);
+        const king = moves.findKing(onMove, testBoard);
+        const selfCheck = moves.isChecked(king, testBoard);
+        if (!selfCheck) return true;
+      } 
+    }
+  }
+
 
   const domBoard = 
   (
@@ -377,8 +368,8 @@ function App(){
     <div className={`board-bg${boardIsFlipped ? " flip" : ""}`}>
       <div className='grave-timer-bg'>
         <Grave 
-        takenPieces={graveWhite}
-        advantage={blackPoints > whitePoints ? blackPoints - whitePoints : 0}
+        takenPieces={capturedByBlack.pieces}
+        advantage={capturedByBlack.points - capturedByWhite.points}
         />
         <div className='timer'>
         <Timer 
@@ -399,7 +390,7 @@ function App(){
           tileDrop={(e)=>{tileDrop(e, rowIndex, columnIndex)}}
           isBlack={(rowIndex + columnIndex)%2===0}
           isSelected={selectedPiece.row === rowIndex && selectedPiece.column === columnIndex}
-          isSeen={selectedPieceCanMoveTo.some(tile => tile.row === rowIndex && tile.column === columnIndex)}
+          isSeen={selectedPieceCanMoveTo(rowIndex, columnIndex)}
           piece={tile.length === 2 ?
             <Piece 
             onClick={()=>{togglePiece(rowIndex, columnIndex)}}
@@ -421,8 +412,8 @@ function App(){
       </div>
       <div className='grave-timer-bg'>
         <Grave 
-        takenPieces={graveBlack}
-        advantage={whitePoints > blackPoints ? whitePoints - blackPoints : 0}
+        takenPieces={capturedByWhite.pieces}
+        advantage={capturedByWhite.points - capturedByBlack.points}
         />
         <div className='timer white'>
         <Timer
